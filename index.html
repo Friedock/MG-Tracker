@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MG Klachten Tracker</title>
+
+<!-- Web App Manifest voor PWA Installatie op Mobiel -->
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22MG%20Klachten%20Tracker%22,%22short_name%22:%22MG%20Tracker%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22#0f172a%22,%22theme_color%22:%22#0f172a%22,%22icons%22:[{%22src%22:%22data:image/svg+xml;utf8,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'><rect%20width='512'%20height='512'%20rx='120'%20fill='%230f172a'/><circle%20cx='256'%20cy='256'%20r='140'%20fill='none'%20stroke='%230ea5e9'%20stroke-width='30'/><path%20d='M210%20256%20l30%2030%20l60%-60'%20fill='none'%20stroke='%230ea5e9'%20stroke-width='30'%20stroke-linecap='round'/></svg>%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22}]}@">
+
+<style>
+:root{--bg:#0f172a;--card:#111827;--card2:#1f2937;--line:#475569;--text:#f8fafc;--muted:#cbd5e1;--accent:#0ea5e9;--danger:#ef4444}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:#111827;border-bottom:1px solid var(--line)} .wrap{max-width:1050px;margin:auto;padding:14px}
+h1{font-size:1.55rem;margin:0 0 6px} h2{font-size:1.15rem;margin:0 0 12px} h3{font-size:1rem;margin:16px 0 8px}.muted{color:var(--muted)}
+nav{display:flex;gap:8px;margin-top:14px}.tab,button{border:1px solid transparent;border-radius:14px;padding:12px 14px;background:#1f2937;color:var(--text);font-weight:800;font-size:1rem}
+.tab.active,button.primary{background:var(--accent);color:white}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px} label{display:block;font-weight:800;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:#1f2937;color:var(--text);font:inherit;color-scheme:dark} textarea{min-height:90px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.big{min-height:56px;text-align:left}.hidden{display:none!important}
+.scale{background:#1f2937;border:1px solid var(--line);border-radius:16px;padding:13px;margin:12px 0}.scalegrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.scalegrid div{background:#111827;border:1px solid var(--line);border-radius:12px;padding:10px}
+.category{border:1px solid var(--line);border-radius:18px;margin:12px 0;overflow:hidden}.cathead{width:100%;border:0;border-radius:0;background:#1f2937;display:flex;justify-content:space-between;text-align:left}.catbody{padding:10px 14px}.category.closed .catbody{display:none}
+.score{border-bottom:1px solid #334155;padding:13px 0}.scoretop{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.pill{background:var(--accent);border-radius:999px;padding:5px 14px;font-weight:900}
+.scorebuttons{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.scorebuttons button{min-height:44px;border:1px solid var(--line);background:#1f2937}.scorebuttons button.sel{background:var(--accent);border-color:#38bdf8}
+.checkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.checkpill{border:1px solid var(--line);border-radius:999px;padding:10px 12px;background:#1f2937;display:flex;gap:8px;align-items:center}
+.warning{background:#451a1a;border:1px solid var(--danger);color:#fee2e2;border-radius:14px;padding:13px;margin:10px 0;font-weight:800}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.danger{background:#7f1d1d!important}.ok{background:#166534!important}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.kpi{font-size:2rem;font-weight:900}.chartbox{height:320px;position:relative}canvas{width:100%;height:100%;background:#111827;border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border-bottom:1px solid #334155;text-align:left;padding:8px;vertical-align:top}th{background:#1f2937}.tablewrap{overflow:auto}.badge{display:inline-block;background:#243244;border-radius:999px;padding:4px 8px;margin:2px;font-size:.82rem}
+@media(max-width:650px){.wrap{padding:12px}nav{overflow:auto}.tab{white-space:nowrap}.scalegrid{grid-template-columns:1fr}.chartbox{height:350px}.toolbar button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>MG Klachten Tracker</h1><div class="muted">Snel klachten bijhouden vóór en na Mestinon/pyridostigmine</div><nav><button class="tab active" data-tab="invoer">Invoer</button><button class="tab" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="export">Export & import</button></nav></div></header>
+<main class="wrap">
+<section id="invoer">
+<div class="card"><h2>Nieuw meetmoment</h2><div class="quick" id="moments"></div><button id="extra" class="big">+ Extra meetmoment</button></div>
+<form id="form" class="card">
+<h2 id="title">Meetmoment invullen</h2>
+<div id="editBanner" class="warning hidden">Je bewerkt een bestaand meetmoment. <button type="button" id="cancelEdit">Annuleren</button></div>
+<div class="scale"><b>Scoreschaal:</b> 1 = nauwelijks/geen klacht, 10 = ernstig/maximaal probleem. Ook bij spierkracht betekent een hoger cijfer dus méér zwakte/beperking.<div class="scalegrid"><div><b>1</b><br>Nauwelijks/geen klacht</div><div><b>5</b><br>Duidelijk aanwezig</div><div><b>10</b><br>Ernstig/maximaal</div></div></div>
+<div id="urgent" class="warning hidden">Let op: verergering van ademhaling, slikken of spreken kan bij Myasthenia Gravis urgent zijn. Neem bij benauwdheid, moeite met slikken van speeksel, verslikken, of moeite met volledige zinnen spreken direct contact op met medische hulp.</div>
+<div class="row"><div><label>Meetmoment</label><input id="moment"></div><div><label>Datum</label><input id="date" type="date"></div><div><label>Tijdstip</label><input id="time" type="time"></div></div>
+<div class="card" style="margin-left:0;margin-right:0"><h3>💊 Mestinon</h3><div id="lastDose" class="muted">Nog geen dosis geregistreerd.</div><div class="row"><div><label>Mestinon ingenomen?</label><select id="mestinonTaken"><option>Nee</option><option>Ja</option></select></div><div><label>Dosering mg</label><input id="dose" type="number" min="0" step="5" placeholder="bijv. 60"></div><div><label>Tijd sinds laatste dosis</label><input id="sinceDose" readonly placeholder="Automatisch"></div></div></div>
+<div class="toolbar"><button type="button" id="copyPrev">Kopieer scores van vorig meetmoment</button><button type="button" id="openCats">Alles open</button><button type="button" id="closeCats">Alles dicht</button></div>
+<div id="scores"></div>
+<h3>Kwalitatieve velden</h3><label>Voelen de spieren vooral...</label><div class="checkgrid" id="feel"></div>
+<div class="row"><div><label>Erger bij herhaalde beweging?</label><select id="repetition"><option>Onduidelijk</option><option>Ja</option><option>Nee</option><option>Een beetje</option></select></div><div><label>Beter na rust?</label><select id="restBetter"><option>Onduidelijk</option><option>Ja</option><option>Nee</option><option>Een beetje</option></select></div><div><label>Beter na Mestinon?</label><select id="mestinonBetter"><option>Niet van toepassing</option><option>Ja</option><option>Nee</option><option>Een beetje</option><option>Onduidelijk</option></select></div></div>
+<h3>Objectieve mini-testen</h3><div class="row"><div><label>Armen vooruit, seconden</label><input id="armsSeconds" type="number" min="0"></div><div><label>Stoel opstaan zonder handen</label><input id="chairStands" type="number" min="0"></div><div><label>Traplopen mogelijk?</label><select id="stairs"><option>Niet getest</option><option>Ja</option><option>Nee</option><option>Met moeite</option></select></div><div><label>Telefoon optillen moeilijk?</label><select id="phone"><option>Nee</option><option>Ja</option><option>Een beetje</option></select></div><div><label>Glas optillen moeilijk?</label><select id="glass"><option>Nee</option><option>Ja</option><option>Een beetje</option></select></div><div><label>Hoofd rechtop houden moeilijk?</label><select id="head"><option>Nee</option><option>Ja</option><option>Een beetje</option></select></div></div>
+<label>Opmerkingen</label><textarea id="notes"></textarea>
+<div class="toolbar" style="margin-top:14px"><button class="primary" id="saveBtn" type="submit">Opslaan</button><button type="button" id="reset">Formulier leegmaken</button></div>
+</form></section>
+<section id="dashboard" class="hidden">
+<div class="kpis"><div class="card"><h2>Vandaag</h2><div class="kpi" id="todayCount">0</div></div><div class="card"><h2>Laatste 7 dagen</h2><div class="kpi" id="weekCount">0</div></div><div class="card"><h2>Gemiddelde</h2><div class="kpi" id="avgTotal">-</div></div></div>
+<div class="card"><h2>Grafiek</h2><div class="row"><div><label>Klacht</label><select id="chartMetric"></select></div><div><label>Periode</label><select id="chartRange"><option value="today">Vandaag</option><option value="7">Laatste 7 dagen</option><option value="all">Alles</option></select></div><div><label>Groep tonen</label><select id="groupFilter"><option value="all">Alle klachten</option><option value="mg">Hoofd/nek/MG-klachten</option><option value="body">Arm/been/romp-klachten</option></select></div></div><div class="chartbox"><canvas id="chart"></canvas></div></div>
+<div class="card"><h2>Vergelijking vóór Mestinon en 30 min na</h2><div id="compare" class="tablewrap"></div></div>
+<div class="card"><h2>Recente meetmomenten</h2><div id="table" class="tablewrap"></div></div>
+</section>
+<section id="export" class="hidden"><div class="card"><h2>Export & import</h2><div class="toolbar"><button id="csv" class="primary">CSV exporteren</button><button id="printReport" class="primary">Print/PDF-samenvatting</button><button id="json">Back-up downloaden</button><label class="tab" for="importFile">Data importeren</label><input id="importFile" type="file" accept="application/json" class="hidden"><button id="clear" class="danger">Alle data wissen</button></div></div><div class="card"><h2>Geregistreerde Mestinon-doses</h2><div id="doseHistory" class="tablewrap"></div></div></section>
+<div class="muted" style="padding:16px 0;border-top:1px solid var(--line)">Deze app bewaart gegevens lokaal op dit apparaat, tenzij je ze zelf exporteert. Deze app geeft geen medisch advies en vervangt geen arts.</div>
+</main>
+<script>
+const KEY='mg-klachten-tracker-v1';
+const moments=['Ochtend vóór Mestinon','30 minuten na Mestinon','Middag','Avond','Voor het slapen'];
+const cats=[
+ ['👁️ Ogen & gezicht',['Hangend ooglid / ptosis','Dubbelzien','Gezichtskracht rechts','Gezichtskracht links']],
+ ['🗣️ Kauwen, slikken & spraak',['Kauwen','Slikken','Spraak']],
+ ['🧍 Nek & ademhaling',['Nek kracht / hoofd rechtop houden','Ademhaling']],
+ ['💪 Armen & handen',['Armkracht','Hand-/vingerkracht']],
+ ['🦵 Benen & romp',['Beenkracht','Bovenrug kracht','Gevoel van zware ledematen','Spierpijn / zuur gevoel']],
+ ['🧠 Energie & concentratie',['Algemene energie','Brain fog / concentratie']]
+];
+const mg=['Hangend ooglid / ptosis','Dubbelzien','Kauwen','Slikken','Spraak','Nek kracht / hoofd rechtop houden','Gezichtskracht rechts','Gezichtskracht links','Ademhaling'];
+const body=['Armkracht','Hand-/vingerkracht','Beenkracht','Bovenrug kracht','Gevoel van zware ledematen','Spierpijn / zuur gevoel','Algemene energie','Brain fog / concentratie'];
+const all=[...mg,...body]; let editing=null;
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10), now=()=>new Date().toTimeString().slice(0,5);
+function generateUUID() { if(typeof crypto !== 'undefined' && crypto.randomUUID) { return crypto.randomUUID(); } return 'f-' + Math.random().toString(36).slice(2, 11) + '-' + Date.now().toString(36); }
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}} function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+function dt(d,t){let x=new Date(`${d}T${t}`); return isNaN(x)?null:x} function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+function download(name,type,content){let b=new Blob([content],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function duration(ms){if(ms<0)return'latere dosis';let m=Math.round(ms/60000); if(m<60)return m+' min'; let h=Math.floor(m/60),r=m%60; return r?`${h} uur ${r} min`:`${h} uur`}
+function doses(){return load().filter(e=>e.mestinonTaken==='Ja'&&e.date&&e.time).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function lastDoseBefore(date,time){let target=dt(date,time),last=null;if(!target)return null;for(const e of doses()){let x=dt(e.date,e.time);if(x&&x<=target)last={...e,_dt:x}}return last}
+function updateDose(){let l=lastDoseBefore($('date').value,$('time').value); $('sinceDose').value=l?`${duration(dt($('date').value,$('time').value)-l._dt)} sinds ${l.time} (${l.dose||'?'} mg)`:'Geen eerdere dosis gevonden'; let latest=doses().at(-1); $('lastDose').textContent=latest?`Laatste geregistreerde dosis: ${latest.dose||'?'} mg om ${latest.time} (${latest.date})`:'Nog geen dosis geregistreerd.'}
+function init(){
+ moments.forEach(m=>{let b=document.createElement('button');b.type='button';b.className='big';b.textContent=m;b.onclick=()=>start(m);$('moments').appendChild(b)});
+ $('extra').onclick=()=>start('Extra meetmoment'); ['Zwak','Pijnlijk','Zwaar','Uitgeput'].forEach(x=>$('feel').insertAdjacentHTML('beforeend',`<label class="checkpill"><input type="checkbox" value="${x}"> ${x}</label>`));
+ cats.forEach((c,i)=>{let card=document.createElement('div');card.className='category'+(i>1?' closed':'');card.innerHTML=`<button type="button" class="cathead"><span><b>${c[0]}</b><br><span class="muted sum">Gem. - · hoogste -</span></span><span>⌄</span></button><div class="catbody"></div>`;card.querySelector('.cathead').onclick=()=>card.classList.toggle('closed');let bodyEl=card.querySelector('.catbody');c[1].forEach(metric=>bodyEl.appendChild(scoreRow(metric)));$('scores').appendChild(card)});
+ all.forEach(m=>$('chartMetric').insertAdjacentHTML('beforeend',`<option>${esc(m)}</option>`));
+ ['date','time','mestinonTaken','dose'].forEach(id=>$(id).addEventListener('change',updateDose)); ['chartMetric','chartRange','groupFilter'].forEach(id=>$(id).addEventListener('change',()=>{syncMetricOptions();renderChart()}));
+ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
+ $('copyPrev').onclick=copyPrev; $('openCats').onclick=()=>document.querySelectorAll('.category').forEach(c=>c.classList.remove('closed')); $('closeCats').onclick=()=>document.querySelectorAll('.category').forEach((c,i)=>{if(i>0)c.classList.add('closed')});
+ setupSubmitAndReset(); start(moments[0]); renderAll(); 
+}
+function scoreRow(metric){let d=document.createElement('div');d.className='score';d.dataset.metric=metric;d.innerHTML=`<div class="scoretop"><b>${metric}</b><span class="pill">1</span></div><div class="muted" style="font-size:.85rem;margin:-4px 0 8px">1 = laag · 10 = hoog</div><div class="scorebuttons"></div><input type="hidden" data-score="${esc(metric)}" value="1">`;let btns=d.querySelector('.scorebuttons'),inp=d.querySelector('input'),pill=d.querySelector('.pill');for(let i=1;i<=10;i++){let b=document.createElement('button');b.type='button';b.textContent=i;b.onclick=()=>{inp.value=i;pill.textContent=i;btns.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));updateCats();warn()};btns.appendChild(b);if(i===1)b.classList.add('sel')}return d}
+function setScore(metric,val){let row=document.querySelector(`[data-metric="${CSS.escape(metric)}"]`);if(!row)return;let v=Math.max(1,Math.min(10,Number(val)||1));row.querySelector('input').value=v;row.querySelector('.pill').textContent=v;row.querySelectorAll('.scorebuttons button').forEach(b=>b.classList.toggle('sel',Number(b.textContent)===v));}
+function start(m){$('title').textContent=m;$('moment').value=m;$('date').value=today();$('time').value=now();updateDose();window.scrollTo({top:$('form').offsetTop-80,behavior:'smooth'})}
+function formEntry(existing){let scores={};document.querySelectorAll('[data-score]').forEach(i=>scores[i.dataset.score]=Number(i.value));return{id:existing?.id||generateUUID(),createdAt:existing?.createdAt||new Date().toISOString(),modifiedAt:existing?new Date().toISOString():undefined,moment:$('moment').value,date:$('date').value,time:$('time').value,mestinonTaken:$('mestinonTaken').value,dose:$('dose').value,sinceDose:$('sinceDose').value,notes:$('notes').value,scores,feel:[...document.querySelectorAll('#feel input:checked')].map(x=>x.value),repetition:$('repetition').value,restBetter:$('restBetter').value,mestinonBetter:$('mestinonBetter').value,tests:{armsSeconds:$('armsSeconds').value,chairStands:$('chairStands').value,stairs:$('stairs').value,phone:$('phone').value,glass:$('glass').value,head:$('head').value}}}
+function setupSubmitAndReset(){
+ let f=$('form');if(!f)return;
+ f.onsubmit=function(e){
+  e.preventDefault();let data=load(),old=editing?data.find(x=>x.id===editing):null,en=formEntry(old);
+  if(editing){let i=data.findIndex(x=>x.id===editing);if(i>=0)data[i]=en;editing=null;$('editBanner').classList.add('hidden');$('saveBtn').textContent='Opslaan';alert('Meetmoment bijgewerkt.')}
+  else{data.push(en);alert('Meetmoment opgeslagen.')}
+  data.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));save(data);
+  f.reset();document.querySelectorAll('input[data-score]').forEach(i=>{i.value="1";let r=i.closest('.score');if(r){r.querySelector('.pill').textContent="1";r.querySelectorAll('.scorebuttons button').forEach(b=>b.classList.toggle('sel',Number(b.textContent)===1))}});
+  $('date').value=today();$('time').value=now();updateDose();updateCats();renderAll();
+ };
+ $('reset').onclick=function(){f.reset();editing=null;$('editBanner').classList.add('hidden');$('saveBtn').textContent='Opslaan';document.querySelectorAll('input[data-score]').forEach(i=>{i.value="1";let r=i.closest('.score');if(r){r.querySelector('.pill').textContent="1";r.querySelectorAll('.scorebuttons button').forEach(b=>b.classList.toggle('sel',Number(b.textContent)===1))}});$('date').value=today();$('time').value=now();updateDose();updateCats();};
+}
+function edit(id){let e=load().find(x=>x.id===id);if(!e)return;editing=id;showTab('invoer');$('editBanner').classList.remove('hidden');$('saveBtn').textContent='Wijzigingen opslaan';$('title').textContent=e.moment;$('moment').value=e.moment;$('date').value=e.date;$('time').value=e.time;$('mestinonTaken').value=e.mestinonTaken||'Nee';$('dose').value=e.dose||'';$('notes').value=e.notes||'';$('repetition').value=e.repetition||'Onduidelijk';$('restBetter').value=e.restBetter||'Onduidelijk';$('mestinonBetter').value=e.mestinonBetter||'Niet van toepassing';['armsSeconds','chairStands','stairs','phone','glass','head'].forEach(k=>{if($(k))$(k).value=e.tests?.[k]||($(k).tagName==='SELECT'?$(k).options[0].value:'')});document.querySelectorAll('#feel input').forEach(cb=>cb.checked=(e.feel||[]).includes(cb.value));all.forEach(m=>setScore(m,e.scores?.[m]??1));updateDose();updateCats();warn();window.scrollTo({top:$('form').offsetTop-80,behavior:'smooth'})}
+function del(id){if(confirm('Dit meetmoment wissen?')){save(load().filter(e=>e.id!==id));renderAll()}} window.edit=edit;window.del=del;
+function copyPrev(){let d=load();if(!d.length){alert('Nog geen vorig meetmoment.');return}let e=d.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).at(-1);all.forEach(m=>setScore(m,e.scores?.[m]??1));updateCats();warn();alert('Scores gekopieerd. Pas alleen aan wat veranderd is.')}
+function warn(){let s=Object.fromEntries([...document.querySelectorAll('[data-score]')].map(i=>[i.dataset.score,Number(i.value)]));$('urgent').classList.toggle('hidden',!(s['Ademhaling']>=7||s['Slikken']>=7||s['Spraak']>=7))}
+function updateCats(){document.querySelectorAll('.category').forEach(c=>{let vals=[...c.querySelectorAll('[data-score]')].map(i=>Number(i.value));if(vals.length)c.querySelector('.sum').textContent=`Gem. ${(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)} · hoogste ${Math.max(...vals)}`})}
+function showTab(id){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));['invoer','dashboard','export'].forEach(x=>$(x).classList.toggle('hidden',x!==id)); if(id==='dashboard')setTimeout(renderAll,40); if(id==='export')renderDoseHistory()}
+function filtered(r){let d=load(),t=today(),w=new Date();w.setDate(w.getDate()-6);let ws=w.toISOString().slice(0,10);return d.filter(e=>r==='today'?e.date===t:r==='7'?e.date>=ws:true)}
+function renderAll(){let d=load(),vals=d.flatMap(e=>Object.values(e.scores||{}));$('todayCount').textContent=filtered('today').length;$('weekCount').textContent=filtered('7').length;$('avgTotal').textContent=vals.length?avg(vals).toFixed(1):'-';syncMetricOptions();renderChart();renderCompare();window.renderTable();renderDoseHistory();updateDose()}
+function syncMetricOptions(){let group=$('groupFilter').value, opts=group==='mg'?mg:group==='body'?body:all,cur=$('chartMetric').value;if(!opts.includes(cur))cur=opts[0];$('chartMetric').innerHTML='';opts.forEach(m=>$('chartMetric').insertAdjacentHTML('beforeend',`<option ${m===cur?'selected':''}>${esc(m)}</option>`))}
+function renderChart(){let canvas=$('chart'),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),ratio=devicePixelRatio||1;canvas.width=rect.width*ratio;canvas.height=rect.height*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);let W=rect.width,H=rect.height;ctx.clearRect(0,0,W,H);let data=filtered($('chartRange').value),metric=$('chartMetric').value,pts=data.map(e=>({label:`${e.date} ${e.time} ${e.moment}`,v:e.scores?.[metric]??null})).filter(p=>p.v!=null);let l=48,r=14,t=28,b=78,w=W-l-r,h=H-t-b;ctx.strokeStyle='#334155';ctx.fillStyle='#cbd5e1';ctx.font='12px system-ui';for(let i=1;i<=10;i++){let y=t+h-(i-1)/9*h;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(l+w,y);ctx.stroke();if(i===1||i===5||i===10)ctx.fillText(i,l-26,y+4)}ctx.strokeStyle='#475569';ctx.strokeRect(l,t,w,h);if(!pts.length){ctx.fillText('Geen data voor deze selectie',l+12,t+30);return}let n=Math.max(pts.length-1,1);ctx.strokeStyle='#38bdf8';ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>{let x=l+(i/n)*w,y=t+h-(p.v-1)/9*h;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle='#38bdf8';pts.forEach((p,i)=>{let x=l+(i/n)*w,y=t+h-(p.v-1)/9*h;box=null;ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill()});ctx.fillStyle='#cbd5e1';ctx.font='13px system-ui';ctx.fillText(metric,l,t-8);ctx.save();ctx.translate(l,H-18);ctx.rotate(-0.25);let step=Math.ceil(pts.length/4);pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)ctx.fillText(p.label.slice(0,28),(i/n)*w,0)});ctx.restore()}
+function renderCompare(){let d=load(),before=d.filter(e=>e.moment==='Ochtend vóór Mestinon'),after=d.filter(e=>e.moment==='30 minuten na Mestinon');$('compare').innerHTML=`<table><thead><tr><th>Klacht</th><th>Vóór</th><th>30 min na</th><th>Verschil</th></tr></thead><tbody>${all.map(m=>{let b=avg(before.map(e=>e.scores?.[m]).filter(Number)),a=avg(after.map(e=>e.scores?.[m]).filter(Number));return`<tr><td>${esc(m)}</td><td>${b?b.toFixed(1):'-'}</td><td>${a?a.toFixed(1):'-'}</td><td>${b&&a?(a-b).toFixed(1):'-'}</td></tr>`}).join('')}</tbody></table><p class="muted">Negatief verschil = minder klachten na Mestinon.</p>`}
+window.renderTable = function(){let d=load().slice().reverse().slice(0,50);$('table').innerHTML=`<table><thead><tr><th>Datum/tijd</th><th>Meetmoment</th><th>Mestinon</th><th>Hoogste scores</th><th>Opmerking</th><th>Acties</th></tr></thead><tbody>${d.map(e=>{let high=Object.entries(e.scores||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`<span class=badge>${esc(k)}: ${v}</span>`).join(' ');return`<tr><td>${e.date} ${e.time}</td><td>${esc(e.moment)}</td><td>${esc(e.mestinonTaken)} ${esc(e.dose||'')} mg</td><td>${high}</td><td>${esc(e.notes).slice(0,180)}</td><td><div class="toolbar"><button onclick="edit('${e.id}')" class="ok">Bewerk</button> <button onclick="del('${e.id}')" class="danger">Wis</button></div></td></tr>`}).join('')}</tbody></table>`}
+function renderDoseHistory(){if(!$('doseHistory'))return;let ds=doses().slice().reverse();$('doseHistory').innerHTML=ds.length?`<table><thead><tr><th>Datum/tijd</th><th>Dosis</th><th>Meetmoment</th></tr></thead><tbody>${ds.map(e=>`<tr><td>${e.date} ${e.time}</td><td>${e.dose||'-'} mg</td><td>${esc(e.moment)}</td></tr>`).join('')}</tbody></table>`:'<p class=muted>Nog geen Mestinon-doses geregistreerd.</p>'}
+function exportCsv(){let headers=['Datum','Tijd','Meetmoment','Mestinon','Dosis','Sinds dosis','Spiergevoel','Herhaling','Rust','Beter Mestinon','Opmerkingen',...all],rows=load().map(e=>[e.date,e.time,e.moment,e.mestinonTaken,e.dose,e.sinceDose,(e.feel||[]).join('|'),e.repetition,e.restBetter,e.mestinonBetter,e.notes,...all.map(m=>e.scores?.[m]??'')]);download('mg-klachten-export.csv','text/csv;charset=utf-8',[headers,...rows].map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n'))}
+function printReport(){let d=load();if(!d.length){alert('Nog geen data.');return}let dates=d.map(e=>e.date).sort(),rows=all.map(m=>`<tr><td>${m}</td><td>${avg(d.map(e=>e.scores?.[m]).filter(Number)).toFixed(1)}</td></tr>`).join('');let win=open('','_blank');win.document.write(`<html><head><title>MG samenvatting</title><style>body{font-family:Arial}td,th{border:1px solid #999;padding:6px}table{border-collapse:collapse;width:100%}</style></head><body><h1>MG klachten - samenvatting</h1><p>Periode: ${dates[0]} t/m ${dates.at(-1)}<br>Aantal meetmomenten: ${d.length}</p><h2>Gemiddelde scores</h2><table><tr><th>Klacht</th><th>Gemiddelde</th></tr>${rows}</table><p>1 = nauwelijks/geen klacht, 10 = ernstig/maximaal.</p></body></html>`);win.document.close();win.print()}
+function importJson(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('Importeren vervangt huidige data.')){save(d);renderAll()}}catch{alert('Import mislukt.')}};r.readAsText(f)}
+init();
+
+// Registreer een lege service worker om aan de PWA-installatie-eis te voldoen
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGUgPT4gZS5yZXNwb25kV2l0aChmZXRjaChlLnJlcXVlc3QpKSk7');
+}
+</script>
+</body></html>
