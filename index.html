@@ -19,7 +19,7 @@ h1{font-size:1.55rem;margin:0 0 6px} h2{font-size:1.15rem;margin:0 0 12px} h3{fo
 nav{display:flex;gap:8px;margin-top:14px}.tab,button{border:1px solid transparent;border-radius:14px;padding:12px 14px;background:#1f2937;color:var(--text);font-weight:800;font-size:1rem}
 .tab.active,button.primary{background:var(--accent);color:white}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px} label{display:block;font-weight:800;margin:10px 0 5px}
-input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:#1f2937;color:var(--text);font:inherit;color-scheme:dark} textarea{min-height:90px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:#1f2937;color:var(--text);font:inherit;color-scheme:dark} input:disabled,select:disabled{opacity:0.4;cursor:not-allowed;background:#111827} textarea{min-height:90px}
 .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.big{min-height:56px;text-align:left}.hidden{display:none!important}
 .scale{background:#1f2937;border:1px solid var(--line);border-radius:16px;padding:13px;margin:12px 0}.scalegrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.scalegrid div{background:#111827;border:1px solid var(--line);border-radius:12px;padding:10px}
 .category{border:1px solid var(--line);border-radius:18px;margin:12px 0;overflow:hidden}.cathead{width:100%;border:0;border-radius:0;background:#1f2937;display:flex;justify-content:space-between;text-align:left}.catbody{padding:10px 14px}.category.closed .catbody{display:none}
@@ -49,7 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border-bottom:1p
 <div class="scalegrid"><div><b>1</b><br>Geen zwakte / Minimale energie</div><div><b>5</b><br>Matige zwakte / Hanteerbaar</div><div><b>10</b><br>Ernstige zwakte / Topniveau</div></div></div>
 <div id="urgent" class="warning hidden">Let op: verergering van ademhaling, slikken of spreken kan bij Myasthenia Gravis urgent zijn. Neem bij benauwdheid, moeite met slikken van speeksel, verslikken, of moeite met volledige zinnen spreken direct contact op met medische hulp.</div>
 <div class="row"><div><label>Meetmoment</label><input id="moment"></div><div><label>Datum</label><input id="date" type="date"></div><div><label>Tijdstip</label><input id="time" type="time"></div></div>
-<div class="card" style="margin-left:0;margin-right:0"><h3>💊 Mestinon</h3><div id="lastDose" class="muted">Nog geen dosis geregistreerd.</div><div class="row"><div><label>Mestinon ingenomen?</label><select id="mestinonTaken"><option>Nee</option><option>Ja</option></select></div><div><label>Dosering mg</label><input id="dose" type="number" min="0" step="5" placeholder="bijv. 60"></div><div><label>Tijd sinds laatste dosis</label><input id="sinceDose" readonly placeholder="Automatisch"></div></div></div>
+<div class="card" style="margin-left:0;margin-right:0"><h3>💊 Mestinon</h3><div id="lastDose" class="muted">Nog geen dosis geregistreerd.</div><div class="row"><div><label>Mestinon ingenomen?</label><select id="mestinonTaken"><option>Nee</option><option>Ja</option></select></div><div><label>Dosering mg</label><input id="dose" type="number" min="0" step="5" placeholder="bijv. 60" disabled></div><div><label>Tijd sinds laatste dosis</label><input id="sinceDose" readonly placeholder="Automatisch"></div></div></div>
 <div class="toolbar"><button type="button" id="copyPrev">Kopieer slimme scores</button><button type="button" id="openCats">Alles open</button><button type="button" id="closeCats">Alles dicht</button></div>
 
 <div id="scores"></div>
@@ -74,10 +74,9 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border-bottom:1p
   </div>
 </div>
 
-<h3>Kwalitatieve velden</h3><label>Voelen de spieren vooral...</label><div class="checkgrid" id="feel"></div>
-<div class="row"><div><label>Erger bij herhaalde beweging?</label><select id="repetition"><option>Onduidelijk</option><option>Ja</option><option>Nee</option><option>Een beetje</option></select></div><div><label>Beter na rust?</label><select id="restBetter"><option>Onduidelijk</option><option>Ja</option><option>Nee</option><option>Een beetje</option></select></div><div><label>Beter na Mestinon?</label><select id="mestinonBetter"><option>Niet van toepassing</option><option>Ja</option><option>Nee</option><option>Een beetje</option><option>Onduidelijk</option></select></div></div>
-<h3>Objectieve mini-testen</h3><div class="row"><div><label>Armen vooruit, seconden</label><input id="armsSeconds" type="number" min="0"></div><div><label>Stoel opstaan zonder handen</label><input id="chairStands" type="number" min="0"></div><div><label>Traplopen mogelijk?</label><select id="stairs"><option>Niet getest</option><option>Ja</option><option>Nee</option><option>Met moeite</option></select></div><div><label>Telefoon optillen moeilijk?</label><select id="phone"><option>Nee</option><option>Ja</option><option>Een beetje</option></select></div><div><label>Glas optillen moeilijk?</label><select id="glass"><option>Nee</option><option>Ja</option><option>Een beetje</option></select></div><div><label>Hoofd rechtop houden moeilijk?</label><select id="head"><option>Nee</option><option>Ja</option><option>Een beetje</option></select></div></div>
-<label>Opmerkingen</label><textarea id="notes"></textarea>
+<label>Voelen de spieren vooral...</label><div class="checkgrid" id="feel"></div>
+
+<label>Opmerkingen</label><textarea id="notes" placeholder="Bijv. bijzonderheden, activiteiten, warmte, stress, slaap..."></textarea>
 <div class="toolbar" style="margin-top:14px"><button class="primary" id="saveBtn" type="submit">Opslaan</button><button type="button" id="reset">Formulier leegmaken</button></div>
 </form></section>
 <section id="dashboard" class="hidden">
@@ -99,7 +98,6 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border-bottom:1p
 const KEY='mg-klachten-tracker-v1';
 const moments=['Ochtend vóór Mestinon','30 minuten na Mestinon','Middag','Avond','Voor het slapen'];
 
-// Oude namen mappen naar nieuwe namen voor data-behoud
 const legacyMap = {
   'Nek kracht / hoofd rechtop houden': 'Nekzwakte / hoofd rechtop houden',
   'Gezichtskracht rechts': 'Gezichtszwakte rechts',
@@ -129,7 +127,6 @@ const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>'"]/g
 const today=()=>new Date().toISOString().slice(0,10), now=()=>new Date().toTimeString().slice(0,5);
 function generateUUID() { if(typeof crypto !== 'undefined' && crypto.randomUUID) { return crypto.randomUUID(); } return 'f-' + Math.random().toString(36).slice(2, 11) + '-' + Date.now().toString(36); }
 
-// Laadt data en zet eventuele oude termen om naar de nieuwe benamingen
 function load(){
   try{
     let data = JSON.parse(localStorage.getItem(KEY)||'[]');
@@ -154,12 +151,22 @@ function doses(){return load().filter(e=>e.mestinonTaken==='Ja'&&e.date&&e.time)
 function lastDoseBefore(date,time){let target=dt(date,time),last=null;if(!target)return null;for(const e of doses()){let x=dt(e.date,e.time);if(x&&x<=target)last={...e,_dt:x}}return last}
 function updateDose(){let l=lastDoseBefore($('date').value,$('time').value); $('sinceDose').value=l?`${duration(dt($('date').value,$('time').value)-l._dt)} sinds ${l.time} (${l.dose||'?'} mg)`:'Geen eerdere dosis gevonden'; let latest=doses().at(-1); $('lastDose').textContent=latest?`Laatste geregistreerde dosis: ${latest.dose||'?'} mg om ${latest.time} (${latest.date})`:'Nog geen dosis geregistreerd.'}
 
+function toggleDoseField(){
+  let taken = $('mestinonTaken').value === 'Ja';
+  $('dose').disabled = !taken;
+  if(!taken) { $('dose').value = ''; }
+}
+
 function init(){
  moments.forEach(m=>{let b=document.createElement('button');b.type='button';b.className='big';b.textContent=m;b.onclick=()=>start(m);$('moments').appendChild(b)});
  $('extra').onclick=()=>start('Extra meetmoment'); ['Zwak','Pijnlijk','Zwaar','Uitgeput'].forEach(x=>$('feel').insertAdjacentHTML('beforeend',`<label class="checkpill"><input type="checkbox" value="${x}"> ${x}</label>`));
  cats.forEach((c,i)=>{let card=document.createElement('div');card.className='category'+(i>1?' closed':'');card.innerHTML=`<button type="button" class="cathead"><span><b>${c[0]}</b><br><span class="muted sum">Gem. - · hoogste -</span></span><span>⌄</span></button><div class="catbody"></div>`;card.querySelector('.cathead').onclick=()=>card.classList.toggle('closed');let bodyEl=card.querySelector('.catbody');c[1].forEach(metric=>bodyEl.appendChild(scoreRow(metric)));$('scores').appendChild(card)});
  all.forEach(m=>$('chartMetric').insertAdjacentHTML('beforeend',`<option>${esc(m)}</option>`));
- ['date','time','mestinonTaken','dose'].forEach(id=>$(id).addEventListener('change',updateDose)); ['chartMetric','chartRange','groupFilter'].forEach(id=>$(id).addEventListener('change',()=>{syncMetricOptions();renderChart()}));
+ 
+ $('mestinonTaken').addEventListener('change', () => { toggleDoseField(); updateDose(); });
+ ['date','time','dose'].forEach(id=>$(id).addEventListener('change',updateDose));
+ ['chartMetric','chartRange','groupFilter'].forEach(id=>$(id).addEventListener('change',()=>{syncMetricOptions();renderChart()}));
+ 
  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
  $('copyPrev').onclick=copyPrev; $('openCats').onclick=()=>document.querySelectorAll('.category').forEach(c=>c.classList.remove('closed')); $('closeCats').onclick=()=>document.querySelectorAll('.category').forEach((c,i)=>{if(i>0)c.classList.add('closed')});
  $('csv').onclick=exportCsv; $('json').onclick=()=>download('mg-klachten-backup.json','application/json',JSON.stringify(load(),null,2)); $('clear').onclick=()=>{if(confirm('Alle data meenemen/wissen?')){save([]);renderAll()}}; $('importFile').onchange=importJson; $('printReport').onclick=printReport;
@@ -173,7 +180,7 @@ function scoreRow(metric){
 }
 
 function setScore(metric,val){let row=document.querySelector(`[data-metric="${CSS.escape(metric)}"]`);if(!row)return;let v=Math.max(1,Math.min(10,Number(val)||1));row.querySelector('input').value=v;row.querySelector('.pill').textContent=v;row.querySelectorAll('.scorebuttons button').forEach(b=>b.classList.toggle('sel',Number(b.textContent)===v));}
-function start(m){$('title').textContent=m;$('moment').value=m;$('date').value=today();$('time').value=now();$('copyBanner').classList.add('hidden');updateDose();window.scrollTo({top:$('form').offsetTop-80,behavior:'smooth'})}
+function start(m){$('title').textContent=m;$('moment').value=m;$('date').value=today();$('time').value=now();$('copyBanner').classList.add('hidden');toggleDoseField();updateDose();window.scrollTo({top:$('form').offsetTop-80,behavior:'smooth'})}
 
 function formEntry(existing){
  let scores={};document.querySelectorAll('[data-score]').forEach(i=>scores[i.dataset.score]=Number(i.value));
@@ -190,11 +197,7 @@ function formEntry(existing){
   notes:$('notes').value,
   workoutScore:$('workoutScore').value,
   scores,
-  feel:[...document.querySelectorAll('#feel input:checked')].map(x=>x.value),
-  repetition:$('repetition').value,
-  restBetter:$('restBetter').value,
-  mestinonBetter:$('mestinonBetter').value,
-  tests:{armsSeconds:$('armsSeconds').value,chairStands:$('chairStands').value,stairs:$('stairs').value,phone:$('phone').value,glass:$('glass').value,head:$('head').value}
+  feel:[...document.querySelectorAll('#feel input:checked')].map(x=>x.value)
  }
 }
 
@@ -206,12 +209,12 @@ function setupSubmitAndReset(){
   else{data.push(en);alert('Meetmoment opgeslagen.')}
   data.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));save(data);
   f.reset();document.querySelectorAll('input[data-score]').forEach(i=>{i.value="1";let r=i.closest('.score');if(r){r.querySelector('.pill').textContent="1";r.querySelectorAll('.scorebuttons button').forEach(b=>b.classList.toggle('sel',Number(b.textContent)===1))}});
-  $('date').value=today();$('time').value=now();$('copyBanner').classList.add('hidden');updateDose();updateCats();renderAll();
+  $('date').value=today();$('time').value=now();$('copyBanner').classList.add('hidden');toggleDoseField();updateDose();updateCats();renderAll();
  };
- $('reset').onclick=function(){f.reset();editing=null;$('editBanner').classList.add('hidden');$('copyBanner').classList.add('hidden');$('saveBtn').textContent='Opslaan';document.querySelectorAll('input[data-score]').forEach(i=>{i.value="1";let r=i.closest('.score');if(r){r.querySelector('.pill').textContent="1";r.querySelectorAll('.scorebuttons button').forEach(b=>b.classList.toggle('sel',Number(b.textContent)===1))}});$('date').value=today();$('time').value=now();updateDose();updateCats();};
+ $('reset').onclick=function(){f.reset();editing=null;$('editBanner').classList.add('hidden');$('copyBanner').classList.add('hidden');$('saveBtn').textContent='Opslaan';document.querySelectorAll('input[data-score]').forEach(i=>{i.value="1";let r=i.closest('.score');if(r){r.querySelector('.pill').textContent="1";r.querySelectorAll('.scorebuttons button').forEach(b=>b.classList.toggle('sel',Number(b.textContent)===1))}});$('date').value=today();$('time').value=now();toggleDoseField();updateDose();updateCats();};
 }
 
-function edit(id){let e=load().find(x=>x.id===id);if(!e)return;editing=id;showTab('invoer');$('editBanner').classList.remove('hidden');$('copyBanner').classList.add('hidden');$('saveBtn').textContent='Wijzigingen opslaan';$('title').textContent=e.moment;$('moment').value=e.moment;$('date').value=e.date;$('time').value=e.time;$('mestinonTaken').value=e.mestinonTaken||'Nee';$('dose').value=e.dose||'';$('notes').value=e.notes||'';$('repetition').value=e.repetition||'Onduidelijk';$('restBetter').value=e.restBetter||'Onduidelijk';$('mestinonBetter').value=e.mestinonBetter||'Niet van toepassing';$('workoutScore').value=e.workoutScore||'';['armsSeconds','chairStands','stairs','phone','glass','head'].forEach(k=>{if($(k))$(k).value=e.tests?.[k]||($(k).tagName==='SELECT'?$(k).options[0].value:'')});document.querySelectorAll('#feel input').forEach(cb=>cb.checked=(e.feel||[]).includes(cb.value));all.forEach(m=>setScore(m,e.scores?.[m]??1));updateDose();updateCats();warn();window.scrollTo({top:$('form').offsetTop-80,behavior:'smooth'})}
+function edit(id){let e=load().find(x=>x.id===id);if(!e)return;editing=id;showTab('invoer');$('editBanner').classList.remove('hidden');$('copyBanner').classList.add('hidden');$('saveBtn').textContent='Wijzigingen opslaan';$('title').textContent=e.moment;$('moment').value=e.moment;$('date').value=e.date;$('time').value=e.time;$('mestinonTaken').value=e.mestinonTaken||'Nee';$('dose').value=e.dose||'';$('notes').value=e.notes||'';$('workoutScore').value=e.workoutScore||'';document.querySelectorAll('#feel input').forEach(cb=>cb.checked=(e.feel||[]).includes(cb.value));all.forEach(m=>setScore(m,e.scores?.[m]??1));toggleDoseField();updateDose();updateCats();warn();window.scrollTo({top:$('form').offsetTop-80,behavior:'smooth'})}
 function del(id){if(confirm('Dit meetmoment wissen?')){save(load().filter(e=>e.id!==id));renderAll()}} window.edit=edit;window.del=del;
 
 function copyPrev(){
@@ -286,8 +289,8 @@ function renderDoseHistory(){if(!$('doseHistory'))return;let ds=doses().slice().
 
 function exportCsv(){
   try {
-    let headers=['Datum','Tijd','Meetmoment','Mestinon','Dosis','Sinds dosis','Sport_Fysio_Score','Spiergevoel','Herhaling','Rust','Beter Mestinon','Opmerkingen',...all];
-    let rows=load().map(e=>[e.date,e.time,e.moment,e.mestinonTaken,e.dose,e.sinceDose,e.workoutScore||'',(e.feel||[]).join('|'),e.repetition,e.restBetter,e.mestinonBetter,e.notes,...all.map(m=>e.scores?.[m]??'')]);
+    let headers=['Datum','Tijd','Meetmoment','Mestinon','Dosis','Sinds dosis','Sport_Fysio_Score','Spiergevoel','Opmerkingen',...all];
+    let rows=load().map(e=>[e.date,e.time,e.moment,e.mestinonTaken,e.dose,e.sinceDose,e.workoutScore||'',(e.feel||[]).join('|'),e.notes,...all.map(m=>e.scores?.[m]??'')]);
     download('mg-klachten-export.csv','text/csv;charset=utf-8',[headers,...rows].map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n'));
   } catch(err) {
     alert('Exporteren mislukt: ' + err.message);
