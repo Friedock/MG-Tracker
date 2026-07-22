@@ -83,8 +83,8 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border-bottom:1p
 <div class="kpis">
   <div class="card"><h2>Vandaag</h2><div class="kpi" id="todayCount">0</div><div class="kpi-sub">metingen gedaan</div></div>
   <div class="card"><h2>Laatste 7 dagen</h2><div class="kpi" id="weekCount">0</div><div class="kpi-sub">totale metingen</div></div>
-  <div class="card"><h2>Gem. Zwakte Vóór Mestinon</h2><div class="kpi" id="avgBefore">-</div><div class="kpi-sub" style="color:var(--danger)">10 = ernstigste zwakte</div></div>
-  <div class="card"><h2>Gem. Zwakte Na Mestinon</h2><div class="kpi" id="avgAfter">-</div><div class="kpi-sub" style="color:var(--accent)">30 min na inname</div></div>
+  <div class="card"><h2>Gem. actieve klachten vóór Mestinon</h2><div class="kpi" id="avgBefore">-</div><div class="kpi-sub" style="color:var(--danger)">Gemiddelde van de 5 hoogste klachtenscores</div></div>
+  <div class="card"><h2>Gem. actieve klachten na Mestinon</h2><div class="kpi" id="avgAfter">-</div><div class="kpi-sub" style="color:var(--accent)">5 hoogste scores, 30 min na inname</div></div>
   <div class="card"><h2>Energie & Concentratie</h2><div class="kpi" id="energyKpi">-</div><div class="kpi-sub" id="energyTrend">Hoger schaal = beter niveau</div></div>
 </div>
 <div class="card"><h2>Grafiek</h2><div class="row"><div><label>Klacht / Niveau</label><select id="chartMetric"></select></div><div><label>Periode</label><select id="chartRange"><option value="today">Vandaag</option><option value="7">Laatste 7 dagen</option><option value="all">Alles</option></select></div><div><label>Groep tonen</label><select id="groupFilter"><option value="all">Alle statistieken</option><option value="mg">Hoofd/nek/MG-klachten</option><option value="body">Arm/been/romp-zwakte</option><option value="vitality">Energie & Concentratie</option></select></div></div><div class="chartbox"><canvas id="chart"></canvas></div></div>
@@ -245,9 +245,20 @@ function renderAll(){
   let beforeEntries = d.filter(e => e.moment === 'Ochtend vóór Mestinon');
   let afterEntries = d.filter(e => e.moment === '30 minuten na Mestinon');
   
-  let extractPureScores = entries => entries.flatMap(e => [...mg, ...body].map(m => e.scores?.[m]).filter(v => v !== undefined && v !== null && !isNaN(v)));
-  let beforeVals = extractPureScores(beforeEntries);
-  let afterVals = extractPureScores(afterEntries);
+  // Voorkom dat klachten die vrijwel altijd 1 scoren de ernst van de werkelijk aanwezige
+  // klachten kunstmatig omlaag trekken. Per meetmoment nemen we daarom het gemiddelde
+  // van de vijf hoogste klacht-/zwaktescores. Dit is een samenvattende app-score en geen
+  // gevalideerde medische schaal.
+  let topFiveBurden = entry => {
+    let vals = [...mg, ...body]
+      .map(m => Number(entry.scores?.[m]))
+      .filter(v => Number.isFinite(v))
+      .sort((a,b) => b-a)
+      .slice(0,5);
+    return vals.length ? avg(vals) : null;
+  };
+  let beforeVals = beforeEntries.map(topFiveBurden).filter(v => v !== null);
+  let afterVals = afterEntries.map(topFiveBurden).filter(v => v !== null);
   
   $('avgBefore').textContent = beforeVals.length ? avg(beforeVals).toFixed(1) : '-';
   $('avgAfter').textContent = afterVals.length ? avg(afterVals).toFixed(1) : '-';
@@ -297,22 +308,337 @@ function exportCsv(){
   }
 }
 
+
 function printReport(){
   try {
-    let d=load();if(!d.length){alert('Nog geen data om te printen.');return}
-    let dates=d.map(e=>e.date).sort(),rows=all.map(m=>{
-      let vals = d.map(e=>e.scores?.[m]).filter(v => v !== undefined && v !== null && !isNaN(v));
-      return `<tr><td>${esc(m)}</td><td>${vals.length ? avg(vals).toFixed(1) : '-'}</td></tr>`;
+    const data = load();
+    if(!data.length){ alert('Nog geen data om te printen.'); return; }
+
+    const reportMoments = [
+      'Ochtend vóór Mestinon',
+      '30 minuten na Mestinon',
+      'Middag',
+      'Avond'
+    ];
+    const momentLabels = ['Ochtend','30m Na','Middag','Avond'];
+    const momentColors = ['#ef4444','#0ea5e9','#f59e0b','#8b5cf6'];
+    const symptomMetrics = [...mg, ...body];
+    const reportGroups = [
+      {label:'Ogen & gezicht', metrics:['Hangend ooglid / ptosis','Dubbelzien','Gezichtszwakte rechts','Gezichtszwakte links']},
+      {label:'Kauwen, slikken & spraak', metrics:['Kauwen','Slikken','Spraak']},
+      {label:'Nek & ademhaling', metrics:['Nekzwakte / hoofd rechtop houden','Ademhaling']},
+      {label:'Armen & handen', metrics:['Armzwakte','Hand-/vingerzwakte']},
+      {label:'Benen & romp', metrics:['Beenzwakte','Bovenrug zwakte','Gevoel van zware ledematen','Spierpijn / zuur gevoel']}
+    ];
+
+    const reportEsc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'
+    }[c]));
+
+    const formatDateNl = value => {
+      if(!value) return '-';
+      const parts = value.split('-');
+      return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : value;
+    };
+
+    const numeric = values => values.map(Number).filter(v => Number.isFinite(v));
+    const mean = values => {
+      const vals = numeric(values);
+      return vals.length ? vals.reduce((a,b)=>a+b,0) / vals.length : null;
+    };
+    const percentile = (values, p) => {
+      const vals = numeric(values).sort((a,b)=>a-b);
+      if(!vals.length) return null;
+      if(vals.length === 1) return vals[0];
+      const index = (vals.length - 1) * p;
+      const lo = Math.floor(index), hi = Math.ceil(index);
+      if(lo === hi) return vals[lo];
+      return vals[lo] + (vals[hi] - vals[lo]) * (index - lo);
+    };
+    const stats = values => {
+      const vals = numeric(values);
+      if(!vals.length) return null;
+      return {
+        min: Math.min(...vals), q1: percentile(vals,.25), median: percentile(vals,.5),
+        q3: percentile(vals,.75), max: Math.max(...vals), n: vals.length
+      };
+    };
+
+    const valuesFor = (metric, moment) => data
+      .filter(e => e.moment === moment)
+      .map(e => e.scores?.[metric])
+      .filter(v => v !== undefined && v !== null && !isNaN(v));
+    const allValuesFor = metric => data
+      .map(e => e.scores?.[metric])
+      .filter(v => v !== undefined && v !== null && !isNaN(v));
+    const meanFor = (metric, moment) => mean(valuesFor(metric, moment));
+    const overallMetricMean = metric => mean(allValuesFor(metric));
+
+    // De visuele top 4 blijft gebaseerd op de gemiddelde score over de hele rapportperiode.
+    const topMetrics = symptomMetrics
+      .map(metric => ({metric, value: overallMetricMean(metric)}))
+      .filter(x => x.value !== null)
+      .sort((a,b)=>b.value-a.value)
+      .slice(0,4)
+      .map(x=>x.metric);
+
+    while(topMetrics.length < 4){
+      const fallback = symptomMetrics.find(m => !topMetrics.includes(m));
+      if(!fallback) break;
+      topMetrics.push(fallback);
+    }
+
+    const yFor = value => 100 - ((Math.max(1, Math.min(10, value)) - 1) / 9) * 90;
+
+    const boxPlotSvg = metric => {
+      const groups = reportMoments.map(moment => stats(valuesFor(metric, moment)));
+      const plotGroups = groups.map((s, index) => {
+        const x = 42 + index * 45;
+        if(!s) return `<text x="${x+12}" y="61" text-anchor="middle" font-size="8" fill="#94a3b8">-</text>`;
+        const yMin=yFor(s.min), yQ1=yFor(s.q1), yMed=yFor(s.median), yQ3=yFor(s.q3), yMax=yFor(s.max);
+        const boxY=Math.min(yQ1,yQ3), boxH=Math.max(3,Math.abs(yQ1-yQ3));
+        const color=momentColors[index];
+        const fill=['#fee2e2','#e0f2fe','#fef3c7','#ede9fe'][index];
+        return `<g>
+          <line x1="${x+12}" y1="${yMax.toFixed(1)}" x2="${x+12}" y2="${yMin.toFixed(1)}" stroke="${color}" stroke-width="1.5"/>
+          <line x1="${x+7}" y1="${yMax.toFixed(1)}" x2="${x+17}" y2="${yMax.toFixed(1)}" stroke="${color}" stroke-width="1.5"/>
+          <line x1="${x+7}" y1="${yMin.toFixed(1)}" x2="${x+17}" y2="${yMin.toFixed(1)}" stroke="${color}" stroke-width="1.5"/>
+          <rect x="${x+4}" y="${boxY.toFixed(1)}" width="16" height="${boxH.toFixed(1)}" fill="${fill}" stroke="${color}" stroke-width="1.5"/>
+          <line x1="${x+4}" y1="${yMed.toFixed(1)}" x2="${x+20}" y2="${yMed.toFixed(1)}" stroke="${color}" stroke-width="2.5"/>
+          <text x="${x+12}" y="108" text-anchor="middle" font-size="7" fill="#64748b">n=${s.n}</text>
+        </g>`;
+      }).join('');
+
+      return `<svg class="boxplot" viewBox="0 0 235 112" aria-label="${reportEsc(metric)} boxplot">
+        <line x1="28" y1="100" x2="225" y2="100" stroke="#e2e8f0"/>
+        <line x1="28" y1="60" x2="225" y2="60" stroke="#e2e8f0"/>
+        <line x1="28" y1="10" x2="225" y2="10" stroke="#e2e8f0"/>
+        <text x="7" y="103" font-size="9" font-weight="700" fill="#64748b">1</text>
+        <text x="7" y="63" font-size="9" font-weight="700" fill="#64748b">5</text>
+        <text x="3" y="13" font-size="9" font-weight="700" fill="#64748b">10</text>
+        ${plotGroups}
+      </svg>`;
+    };
+
+    const vitalityMeans = metric => reportMoments.map(moment => meanFor(metric, moment));
+    const energyMeans = vitalityMeans('Algemene energie');
+    const concentrationMeans = vitalityMeans('Concentratie');
+    const vitalityPolyline = (values, color, dash='') => {
+      const xs=[50,160,270,380];
+      const valid=values.map((v,i)=>v===null?null:{x:xs[i],y:yFor(v),v});
+      const segments=[]; let current=[];
+      valid.forEach(p=>{ if(p) current.push(p); else if(current.length){segments.push(current);current=[];} });
+      if(current.length)segments.push(current);
+      const lines=segments.map(seg=>seg.length===1?'':`<polyline points="${seg.map(p=>`${p.x},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="${color}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-width="2.7" stroke-linejoin="round"/>`).join('');
+      const points=valid.map(p=>p?`<circle cx="${p.x}" cy="${p.y.toFixed(1)}" r="4" fill="${color}"/><text x="${p.x}" y="${Math.max(8,p.y-7).toFixed(1)}" font-size="8" font-weight="700" fill="${color}" text-anchor="middle">${p.v.toFixed(1)}</text>`:'').join('');
+      return lines+points;
+    };
+    const vitalitySvg = `<svg class="vitality-chart" viewBox="0 0 400 118">
+      <line x1="35" y1="100" x2="385" y2="100" stroke="#e2e8f0"/>
+      <line x1="35" y1="60" x2="385" y2="60" stroke="#e2e8f0"/>
+      <line x1="35" y1="10" x2="385" y2="10" stroke="#e2e8f0"/>
+      <text x="10" y="103" font-size="9" font-weight="700" fill="#64748b">1</text>
+      <text x="10" y="63" font-size="9" font-weight="700" fill="#64748b">5</text>
+      <text x="6" y="13" font-size="9" font-weight="700" fill="#64748b">10</text>
+      ${momentLabels.map((label,i)=>`<text x="${[50,160,270,380][i]}" y="115" font-size="8" font-weight="700" fill="#475569" text-anchor="middle">${label}</text>`).join('')}
+      ${vitalityPolyline(energyMeans,'#16a34a')}
+      ${vitalityPolyline(concentrationMeans,'#0284c7','4,3')}
+    </svg>`;
+
+    // Samenvatting van de werkelijk aanwezige klachten: per logmoment worden alleen de
+    // vijf hoogste symptoomscores gemiddeld. Daardoor trekken structurele 1-scores van
+    // niet-aangedane domeinen het beeld niet kunstmatig omlaag.
+    const topFiveForEntry = entry => {
+      const vals = symptomMetrics
+        .map(m => Number(entry.scores?.[m]))
+        .filter(v => Number.isFinite(v))
+        .sort((a,b)=>b-a)
+        .slice(0,5);
+      return vals.length ? mean(vals) : null;
+    };
+    const activeBurdenAt = moment => mean(
+      data.filter(e=>e.moment===moment).map(topFiveForEntry).filter(v=>v!==null)
+    );
+    const allVitalityMeanAt = moment => mean(
+      data.filter(e=>e.moment===moment)
+        .flatMap(e=>vitality.map(m=>e.scores?.[m]))
+        .filter(v=>v!==undefined&&v!==null&&!isNaN(v))
+    );
+
+    const beforeActive=activeBurdenAt(reportMoments[0]);
+    const afterActive=activeBurdenAt(reportMoments[1]);
+    const afternoonActive=activeBurdenAt(reportMoments[2]);
+    const eveningActive=activeBurdenAt(reportMoments[3]);
+    const beforeVit=allVitalityMeanAt(reportMoments[0]);
+    const afterVit=allVitalityMeanAt(reportMoments[1]);
+
+    const perEntryPeaks=data.map(e=>{
+      const vals=symptomMetrics.map(m=>Number(e.scores?.[m])).filter(v=>Number.isFinite(v));
+      return vals.length?Math.max(...vals):null;
+    }).filter(v=>v!==null);
+    const peakIndividual=perEntryPeaks.length?Math.max(...perEntryPeaks):null;
+    const severeMoments=perEntryPeaks.filter(v=>v>=7).length;
+    const severePct=perEntryPeaks.length?100*severeMoments/perEntryPeaks.length:null;
+
+    const findings=[];
+    if(beforeActive!==null && afterActive!==null){
+      const delta=afterActive-beforeActive;
+      findings.push(`<b>Actieve klachten na Mestinon:</b> Het gemiddelde van de vijf hoogste klacht-/zwaktescores per meetmoment veranderde van ${beforeActive.toFixed(1)} vóór Mestinon naar ${afterActive.toFixed(1)} na 30 minuten (${delta>0?'+':''}${delta.toFixed(1)} punt).`);
+    }
+    if(peakIndividual!==null){
+      findings.push(`<b>Piekbelasting:</b> De hoogste individueel geregistreerde klacht-/zwaktescore was ${peakIndividual.toFixed(0)}/10. In ${severeMoments} van ${perEntryPeaks.length} logmomenten (${severePct.toFixed(0)}%) kwam ten minste één score van 7 of hoger voor.`);
+    }
+    if(beforeVit!==null && afterVit!==null){
+      const delta=afterVit-beforeVit;
+      findings.push(`<b>Vitaliteit:</b> Energie en concentratie veranderden gemiddeld van ${beforeVit.toFixed(1)} naar ${afterVit.toFixed(1)} na 30 minuten (${delta>0?'+':''}${delta.toFixed(1)} punt).`);
+    }
+    if(afterActive!==null && (afternoonActive!==null || eveningActive!==null)){
+      const later=mean([afternoonActive,eveningActive].filter(v=>v!==null));
+      findings.push(`<b>Later op de dag:</b> De actieve-klachtenscore was later op de dag gemiddeld ${later.toFixed(1)}, tegenover ${afterActive.toFixed(1)} bij de 30-minutenmeting.`);
+    }
+    if(!findings.length) findings.push('Er zijn nog onvoldoende meetmomenten om een 24-uurs patroon te beschrijven.');
+
+    const doseForEntry = entry => {
+      const target=dt(entry.date,entry.time); if(!target)return null;
+      let last=null;
+      for(const doseEntry of data.filter(e=>e.mestinonTaken==='Ja'&&e.date&&e.time).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))){
+        const when=dt(doseEntry.date,doseEntry.time); if(when && when<=target)last=doseEntry;
+      }
+      return last?.dose ? Number(last.dose) : null;
+    };
+    const afterDoses=data.filter(e=>e.moment===reportMoments[1]).map(doseForEntry).filter(v=>Number.isFinite(v));
+    const avgAfterDose=afterDoses.length?mean(afterDoses):null;
+
+    const severeStatsForMetric = metric => {
+      const vals=numeric(allValuesFor(metric));
+      return {max:vals.length?Math.max(...vals):null, severe:vals.filter(v=>v>=7).length, n:vals.length};
+    };
+    const statusForMetric = metric => {
+      const morning=meanFor(metric,reportMoments[0]);
+      const after=meanFor(metric,reportMoments[1]);
+      const afternoon=meanFor(metric,reportMoments[2]);
+      const evening=meanFor(metric,reportMoments[3]);
+      const allMeans=[morning,after,afternoon,evening].filter(v=>v!==null);
+      if(morning!==null && after!==null && after-morning<=-1.25) return 'Daling na Mestinon';
+      if(after!==null && evening!==null && evening-after>=1.25) return 'Toename later op de dag';
+      if(allMeans.length>=2 && Math.max(...allMeans)-Math.min(...allMeans)<.75) return 'Relatief stabiel dagpatroon';
+      if(morning!==null && after!==null && after<morning-.5) return 'Lagere score na Mestinon';
+      if(morning!==null && morning>=6) return 'Hoge ochtendscore';
+      return 'Wisselend patroon';
+    };
+
+    const allComplaintRows = reportGroups.map(group=>{
+      const groupHeader=`<tr class="group-row"><td colspan="8">${reportEsc(group.label)}</td></tr>`;
+      const rows=group.metrics.map(metric=>{
+        const cells=reportMoments.map(moment=>{
+          const v=meanFor(metric,moment);
+          return `<td>${v===null?'-':v.toFixed(1)}</td>`;
+        }).join('');
+        const severe=severeStatsForMetric(metric);
+        return `<tr><td><b>${reportEsc(metric)}</b></td>${cells}<td>${severe.max===null?'-':severe.max.toFixed(0)}</td><td>${severe.severe}/${severe.n}</td><td><span class="badge badge-success">${reportEsc(statusForMetric(metric))}</span></td></tr>`;
+      }).join('');
+      return groupHeader+rows;
     }).join('');
-    let win=open('','_blank');
-    if(!win) { alert('Pop-up geblokkeerd! Sta pop-ups toe in Safari/Chrome om het rapport te openen.'); return; }
-    win.document.write(`<html><head><title>MG Samenvatting</title><style>body{font-family:Arial,sans-serif;padding:20px;}td,th{border:1px solid #999;padding:8px;text-align:left;}table{border-collapse:collapse;width:100%;margin-top:10px;}</style></head><body><h1>👁️ MG Klachten - Samenvatting</h1><p><b>Periode van registratie:</b> ${dates[0]} t/m ${dates.at(-1)}<br><b>Aantal geregistreerde meetmomenten:</b> ${d.length}</p><h2>Gemiddelde Scores per Categorie</h2><table><thead><tr><th>Klacht / Vitaliteit</th><th>Gemiddelde Score</th></tr></thead><tbody>${rows}</tbody></table><p><small><b>Legenda:</b> Spierzwakte & Klachten lopen van 1 (geen/nauwelijks zwakte) tot 10 (ernstige zwakte / verlamming). Energie & Concentratie lopen van 1 (minimale energie / afwezig) tot 10 (topniveau / vlijmscherp).</small></p></body></html>`);
-    win.document.close();
-    win.print();
+
+    const workoutEntries=data
+      .filter(e=>e.workoutScore!==undefined && e.workoutScore!==null && String(e.workoutScore)!=='')
+      .sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))
+      .slice(0,8);
+    const workoutRows=workoutEntries.length?workoutEntries.map(e=>{
+      const score=Number(e.workoutScore);
+      const label=score>=9?'Uitstekend':score>=7?'Goed':score>=5?'Matig':'Moeizaam';
+      return `<tr><td>${formatDateNl(e.date)}</td><td><b>${reportEsc(e.workoutScore)} / 10</b> (${label})</td><td>${reportEsc(e.notes||'Geen aanvullende toelichting.')}</td></tr>`;
+    }).join(''):'<tr><td colspan="3">Geen sport- of fysiometingen geregistreerd.</td></tr>';
+
+    const notableNotes=data
+      .map(e=>{
+        const vals=symptomMetrics.map(m=>Number(e.scores?.[m])).filter(v=>Number.isFinite(v));
+        return {...e,maxSymptom:vals.length?Math.max(...vals):null};
+      })
+      .filter(e=>e.notes?.trim() && e.maxSymptom!==null && e.maxSymptom>=7)
+      .sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))
+      .slice(0,10);
+    const notesHtml=notableNotes.length
+      ? `<ul>${notableNotes.map(e=>`<li><b>${formatDateNl(e.date)} (${reportEsc(e.time)}; piek ${e.maxSymptom}/10):</b> ${reportEsc(e.notes)}</li>`).join('')}</ul>`
+      : '<p>Geen opmerkingen met een geregistreerde piekscore van 7 of hoger.</p>';
+
+    const meanRank=symptomMetrics.map(metric=>({metric,value:overallMetricMean(metric)})).filter(x=>x.value!==null).sort((a,b)=>b.value-a.value);
+    const mostAffected=meanRank.slice(0,6);
+    const usuallyLow=meanRank.filter(x=>x.value<=2.25).slice(0,6);
+    const profileHtml=`<ul>
+      <li><b>Hoogst scorende klachten over de hele periode:</b> ${mostAffected.map(x=>`${reportEsc(x.metric)} (${x.value.toFixed(1)})`).join(', ')}.</li>
+      <li><b>Doorgaans laag scorende domeinen:</b> ${usuallyLow.length?usuallyLow.map(x=>`${reportEsc(x.metric)} (${x.value.toFixed(1)})`).join(', '):'geen duidelijke laag scorende domeinen'}.</li>
+      <li><b>Interpretatie van gemiddelden:</b> Een lage totaalscore over alle domeinen kan ernstige pieken in specifieke spiergroepen maskeren. Daarom gebruikt de samenvatting op pagina 1 de vijf hoogste scores per logmoment.</li>
+    </ul>`;
+
+    const dates=data.map(e=>e.date).filter(Boolean).sort();
+    const periodStart=formatDateNl(dates[0]);
+    const periodEnd=formatDateNl(dates.at(-1));
+    const reportDate=formatDateNl(today());
+    const boxCards=topMetrics.map((metric,index)=>`<div class="boxplot-card"><div class="boxplot-title">${index+1}. ${reportEsc(metric)} <span class="boxplot-subtitle">1=geen, 10=max</span></div>${boxPlotSvg(metric)}</div>`).join('');
+
+    const html=`<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klinisch Symptoomrapport MG</title>
+<style>
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1e293b;line-height:1.4}
+.page{width:210mm;min-height:297mm;padding:14mm 15mm 12mm;margin:10px auto;background:white;box-shadow:0 4px 12px rgba(0,0,0,.15);position:relative;page-break-after:always;display:flex;flex-direction:column;justify-content:space-between}
+header{border-bottom:2px solid #0ea5e9;padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end}
+h1{font-size:1.35rem;color:#0f172a;margin:0;font-weight:800}.subtitle{font-size:.82rem;color:#64748b;font-weight:600}.meta-box{font-size:.75rem;text-align:right;color:#475569}
+h2{font-size:1rem;color:#0f172a;margin:11px 0 7px;border-left:4px solid #0ea5e9;padding-left:8px}
+.legend{display:flex;gap:8px;font-size:.72rem;font-weight:700;margin-bottom:9px;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px}.legend-item{display:flex;align-items:center;gap:5px}.legend-color{width:11px;height:11px;border-radius:2px}
+.boxplot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.boxplot-card{border:1px solid #cbd5e1;border-radius:8px;padding:9px;background:#fff}.boxplot-title{font-size:.84rem;font-weight:800;color:#0f172a;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px}.boxplot-subtitle{font-size:.7rem;font-weight:400;color:#64748b;white-space:nowrap}
+svg.boxplot{width:100%;height:126px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px}.vitality-card{border:1px solid #cbd5e1;border-radius:8px;padding:9px;background:#fff;margin-top:5px}svg.vitality-chart{width:100%;height:118px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px}
+.clinical-box{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;font-size:.76rem;margin-top:8px}.clinical-box ul{margin:3px 0 0 16px;padding:0}.clinical-box li{margin-bottom:3px}
+table{width:100%;border-collapse:collapse;font-size:.70rem;margin-top:7px}th,td{border:1px solid #cbd5e1;padding:4px 5px;text-align:left;vertical-align:top}th{background:#f1f5f9;font-weight:700;color:#0f172a}tr:nth-child(even){background:#f8fafc}.group-row td{background:#e0f2fe!important;color:#075985;font-weight:800;font-size:.72rem;padding:4px 6px}
+.badge{display:inline-block;padding:2px 5px;border-radius:4px;font-weight:700;font-size:.64rem}.badge-success{background:#dcfce7;color:#166534}.table-note{font-size:.69rem;color:#64748b;margin:2px 0 5px}
+.notes-box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 11px;font-size:.76rem}.notes-box ul{margin:3px 0 0 16px;padding:0}.notes-box li{margin-bottom:4px}
+.page-footer{border-top:1px solid #e2e8f0;padding-top:6px;display:flex;justify-content:space-between;font-size:.72rem;color:#94a3b8}.no-print{position:fixed;right:18px;top:18px;z-index:10;background:#0ea5e9;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer}
+@media print{body{background:none}.page{margin:0;box-shadow:none;page-break-after:always}.no-print{display:none}}
+</style>
+</head>
+<body>
+<button class="no-print" onclick="window.print()">Print / opslaan als PDF</button>
+<div class="page">
+<div>
+<header><div><h1>Klinisch Symptoomrapport MG</h1><div class="subtitle">24-Uurs Dagevaluatie van Spierzwakte, Fatigabiliteit & Mestinon-respons</div></div><div class="meta-box"><b>Rapporttype:</b> Zelfregistratie (geen diagnose)<br><b>Periode:</b> ${periodStart} t/m ${periodEnd}<br><b>Metingen:</b> ${data.length} logmomenten</div></header>
+<div class="legend">${momentLabels.map((label,i)=>`<div class="legend-item"><div class="legend-color" style="background:${momentColors[i]}"></div>${i+1}. ${label}</div>`).join('')}</div>
+<h2>Top 4 Meest Aangedane Spiergroepen (24-Uurs Verloop)</h2><div class="boxplot-grid">${boxCards}</div>
+<h2>24-Uurs Verloop Vitaliteit & Concentratie (1=minimaal, 10=uitstekend)</h2><div class="vitality-card"><div style="display:flex;justify-content:space-between;font-size:.73rem;font-weight:700;margin-bottom:5px"><span style="color:#16a34a">━ Algemene Energie</span><span style="color:#0284c7">┅ Concentratie</span><span style="color:#64748b;font-weight:400">Ochtend ➔ 30m Na ➔ Middag ➔ Avond</span></div>${vitalitySvg}</div>
+<h2>Geobserveerde patronen in de 24-uurscurven</h2><div class="clinical-box"><b>Beschrijvende bevindingen uit de ingevoerde gegevens:</b><ul>${findings.map(f=>`<li>${f}</li>`).join('')}</ul><div style="margin-top:5px;color:#64748b"><b>Methodenoot:</b> De actieve-klachtenscore is het gemiddelde van de vijf hoogste symptoomscores per logmoment. Dit voorkomt verdunning door niet-aangedane domeinen, maar is geen gevalideerde klinische schaal.<br><b>Let op:</b> deze automatische samenvatting beschrijft registraties en stelt geen diagnose of causaal mechanisme vast.</div></div>
+</div><div class="page-footer"><span>MG Klachten Tracker - Medisch Dossier Export</span><span>Pagina 1 van 3</span></div></div>
+
+<div class="page">
+<div>
+<header><div><h1>Klinisch Symptoomrapport MG</h1><div class="subtitle">Volledig overzicht van alle gemeten klachtendomeinen</div></div><div class="meta-box"><b>Rapporttype:</b> Zelfregistratie<br><b>Periode:</b> ${periodStart} t/m ${periodEnd}</div></header>
+<h2>Gemiddelde scores per spiergroep / klacht over de dag</h2>
+<p class="table-note"><b>Piek</b> = hoogste individuele score in de rapportperiode. <b>≥7</b> = aantal logmomenten met een score van 7 of hoger. Hierdoor blijven ernstige pieken zichtbaar, ook wanneer een gemiddelde lager uitvalt.</p>
+<table><thead><tr><th>Spiergroep / klacht</th><th>Ochtend</th><th>30m Na${avgAfterDose!==null?`<br>(gem. ${avgAfterDose.toFixed(0)}mg)`:''}</th><th>Middag</th><th>Avond</th><th>Piek</th><th>≥7</th><th>Waargenomen patroon</th></tr></thead><tbody>${allComplaintRows}</tbody></table>
+</div><div class="page-footer"><span>MG Klachten Tracker - Medisch Dossier Export</span><span>Pagina 2 van 3</span></div></div>
+
+<div class="page">
+<div>
+<header><div><h1>Klinisch Symptoomrapport MG</h1><div class="subtitle">Belastbaarheid, profiel en klinische notities</div></div><div class="meta-box"><b>Rapporttype:</b> Zelfregistratie<br><b>Datum rapport:</b> ${reportDate}</div></header>
+<h2>Samenvattend klachtenprofiel</h2><div class="clinical-box">${profileHtml}</div>
+<h2>Belastbaarheid & Fysio-Logboek</h2><p class="table-note">Zelfgerapporteerde belastbaarheid tijdens sport- of fysiomomenten:</p><table><thead><tr><th>Datum</th><th>Training / fysio-score</th><th>Ervaring en opmerkingen</th></tr></thead><tbody>${workoutRows}</tbody></table>
+<h2>Klinische notities (selectie klacht-/zwaktepiek ≥ 7)</h2><div class="notes-box">${notesHtml}</div>
+</div><div class="page-footer"><span>MG Klachten Tracker - Medisch Dossier Export</span><span>Pagina 3 van 3</span></div></div>
+</body></html>`;
+
+    const win=open('','_blank');
+    if(!win){ alert('Pop-up geblokkeerd. Sta pop-ups toe voor deze website en probeer opnieuw.'); return; }
+    win.document.open(); win.document.write(html); win.document.close(); win.focus();
   } catch(err) {
+    console.error(err);
     alert('Rapport maken mislukt: ' + err.message);
   }
 }
+
 
 function importJson(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('Importeren vervangt huidige data.')){save(d);renderAll()}}catch{alert('Import mislukt.')}};r.readAsText(f)}
 init();
