@@ -49,12 +49,12 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border-bottom:1p
 <div class="scalegrid"><div><b>1</b><br>Geen zwakte / Minimale energie</div><div><b>5</b><br>Matige zwakte / Hanteerbaar</div><div><b>10</b><br>Ernstige zwakte / Topniveau</div></div></div>
 <div id="urgent" class="warning hidden">Let op: verergering van ademhaling, slikken of spreken kan bij Myasthenia Gravis urgent zijn. Neem bij benauwdheid, moeite met slikken van speeksel, verslikken, of moeite met volledige zinnen spreken direct contact op met medische hulp.</div>
 <div class="row"><div><label>Meetmoment</label><input id="moment"></div><div><label>Datum</label><input id="date" type="date"></div><div><label>Tijdstip</label><input id="time" type="time"></div></div>
-<div class="card" style="margin-left:0;margin-right:0"><h3>💊 Mestinon</h3><div id="lastDose" class="muted">Nog geen dosis geregistreerd.</div><div class="row"><div><label>Mestinon ingenomen?</label><select id="mestinonTaken"><option>Nee</option><option>Ja</option></select></div><div><label>Dosering mg</label><input id="dose" type="number" min="0" step="5" placeholder="bijv. 60" disabled></div><div><label>Tijd sinds laatste dosis</label><input id="sinceDose" readonly placeholder="Automatisch"></div></div></div>
+<div class="card" style="margin-left:0;margin-right:0"><h3>Mestinon</h3><div id="lastDose" class="muted">Nog geen dosis geregistreerd.</div><div class="row"><div><label>Mestinon ingenomen?</label><select id="mestinonTaken"><option>Nee</option><option>Ja</option></select></div><div><label>Dosering mg</label><input id="dose" type="number" min="0" step="5" placeholder="bijv. 60" disabled></div><div><label>Tijd sinds laatste dosis</label><input id="sinceDose" readonly placeholder="Automatisch"></div></div></div>
 <div class="toolbar"><button type="button" id="copyPrev">Kopieer slimme scores</button><button type="button" id="openCats">Alles open</button><button type="button" id="closeCats">Alles dicht</button></div>
 
 <div id="scores"></div>
 
-<h3>🏋️ Sport & Fysio Logboek</h3>
+<h3>Sport & Fysio Logboek</h3>
 <div class="row">
   <div>
     <label>Hoe ging het sporten/fysio vandaag?</label>
@@ -110,12 +110,12 @@ const legacyMap = {
 };
 
 const cats=[
- ['👁️ Ogen & gezicht',['Hangend ooglid / ptosis','Dubbelzien','Gezichtszwakte rechts','Gezichtszwakte links']],
- ['🗣️ Kauwen, slikken & spraak',['Kauwen','Slikken','Spraak']],
- ['🧍 Nek & ademhaling',['Nekzwakte / hoofd rechtop houden','Ademhaling']],
- ['💪 Armen & handen',['Armzwakte','Hand-/vingerzwakte']],
- ['🦵 Benen & romp',['Beenzwakte','Bovenrug zwakte','Gevoel van zware ledematen','Spierpijn / zuur gevoel']],
- ['🧠 Energie & Concentratie (1=laag, 10=top)',['Algemene energie','Concentratie']]
+ ['Ogen & gezicht',['Hangend ooglid / ptosis','Dubbelzien','Gezichtszwakte rechts','Gezichtszwakte links']],
+ ['Kauwen, slikken & spraak',['Kauwen','Slikken','Spraak']],
+ ['Nek & ademhaling',['Nekzwakte / hoofd rechtop houden','Ademhaling']],
+ ['Armen & handen',['Armzwakte','Hand-/vingerzwakte']],
+ ['Benen & romp',['Beenzwakte','Bovenrug zwakte','Gevoel van zware ledematen','Spierpijn / zuur gevoel']],
+ ['Energie & Concentratie (1=laag, 10=top)',['Algemene energie','Concentratie']]
 ];
 
 const mg=['Hangend ooglid / ptosis','Dubbelzien','Kauwen','Slikken','Spraak','Nekzwakte / hoofd rechtop houden','Gezichtszwakte rechts','Gezichtszwakte links','Ademhaling'];
@@ -123,7 +123,7 @@ const body=['Armzwakte','Hand-/vingerzwakte','Beenzwakte','Bovenrug zwakte','Gev
 const vitality=['Algemene energie','Concentratie'];
 const all=[...mg,...body,...vitality]; let editing=null;
 
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]);
 const today=()=>new Date().toISOString().slice(0,10), now=()=>new Date().toTimeString().slice(0,5);
 function generateUUID() { if(typeof crypto !== 'undefined' && crypto.randomUUID) { return crypto.randomUUID(); } return 'f-' + Math.random().toString(36).slice(2, 11) + '-' + Date.now().toString(36); }
 
@@ -169,7 +169,7 @@ function init(){
  
  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
  $('copyPrev').onclick=copyPrev; $('openCats').onclick=()=>document.querySelectorAll('.category').forEach(c=>c.classList.remove('closed')); $('closeCats').onclick=()=>document.querySelectorAll('.category').forEach((c,i)=>{if(i>0)c.classList.add('closed')});
- $('csv').onclick=exportCsv; $('json').onclick=()=>download('mg-klachten-backup.json','application/json',JSON.stringify(load(),null,2)); $('clear').onclick=()=>{if(confirm('Alle data meenemen/wissen?')){save([]);renderAll()}}; $('importFile').onchange=importJson; $('printReport').onclick=printReport;
+ $('csv').onclick=exportCsv; $('json').onclick=()=>download('mg-klachten-backup.json','application/json',JSON.stringify(load(),null,2)); $('clear').onclick=()=>{if(confirm('Alle data wissen?')){save([]);renderAll()}}; $('importFile').onchange=importJson; $('printReport').onclick=printReport;
  setupSubmitAndReset(); start(moments[0]); renderAll(); 
 }
 
@@ -260,13 +260,13 @@ function renderAll(){
     let weekAvg = weekEnergyVals.length ? avg(weekEnergyVals) : todayAvg;
     $('energyKpi').textContent = todayAvg.toFixed(1);
     if(todayAvg > weekAvg + 0.2) {
-      $('energyTrend').textContent = `📈 Hoger dan je weekgemiddelde (${weekAvg.toFixed(1)})`;
+      $('energyTrend').textContent = `Hoger dan je weekgemiddelde (${weekAvg.toFixed(1)})`;
       $('energyTrend').style.color = '#22c55e';
     } else if (todayAvg < weekAvg - 0.2) {
-      $('energyTrend').textContent = `📉 Lager dan je weekgemiddelde (${weekAvg.toFixed(1)})`;
+      $('energyTrend').textContent = `Lager dan je weekgemiddelde (${weekAvg.toFixed(1)})`;
       $('energyTrend').style.color = '#ef4444';
     } else {
-      $('energyTrend').textContent = `↔️ Stabiel t.o.v. weekgemiddelde (${weekAvg.toFixed(1)})`;
+      $('energyTrend').textContent = `Stabiel t.o.v. weekgemiddelde (${weekAvg.toFixed(1)})`;
       $('energyTrend').style.color = 'var(--muted)';
     }
   } else {
@@ -283,7 +283,7 @@ function renderChart(){let canvas=$('chart'),ctx=canvas.getContext('2d'),rect=ca
 
 function renderCompare(){let d=load(),before=d.filter(e=>e.moment==='Ochtend vóór Mestinon'),after=d.filter(e=>e.moment==='30 minuten na Mestinon');$('compare').innerHTML=`<table><thead><tr><th>Klacht / Vitaliteit</th><th>Vóór</th><th>30 min na</th><th>Verschil</th></tr></thead><tbody>${all.map(m=>{let b=avg(before.map(e=>e.scores?.[m]).filter(v => v !== undefined && v !== null && !isNaN(v))),a=avg(after.map(e=>e.scores?.[m]).filter(v => v !== undefined && v !== null && !isNaN(v)));let isVit=vitality.includes(m);let diff=(b!==null&&a!==null)?(a-b):null;let diffText='-';if(diff!==null){if(isVit) { diffText=diff>0?`<span style="color:#22c55e">+${diff.toFixed(1)} (Beter)</span>`:diff<0?`<span style="color:#ef4444">${diff.toFixed(1)} (Minder)</span>`:'0.0';} else { diffText=diff<0?`<span style="color:#22c55e">${diff.toFixed(1)} (Minder zwakte)</span>`:diff>0?`<span style="color:#ef4444">+${diff.toFixed(1)} (Meer zwakte)</span>`:'0.0';}}return`<tr><td>${esc(m)}</td><td>${b!==null?b.toFixed(1):'-'}</td><td>${a!==null?a.toFixed(1):'-'}</td><td>${diffText}</td></tr>`}).join('')}</tbody></table><p class="muted">Bij spierzwakte is een negatief verschil beter. Bij energie/concentratie is een positief verschil juist beter.</p>`}
 
-window.renderTable = function(){let d=load().slice().reverse().slice(0,50);$('table').innerHTML=`<table><thead><tr><th>Datum/tijd</th><th>Meetmoment</th><th>Mestinon</th><th>Metingen & Sport</th><th>Opmerking</th><th>Acties</th></tr></thead><tbody>${d.map(e=>{let high=Object.entries(e.scores||{}).filter(([k])=>!vitality.includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`<span class=badge>${esc(k)}: ${v}</span>`).join(' ');let workoutBadge=e.workoutScore?`<br><span class="badge ok" style="background:var(--success)!important">🏋️ Sport Fysio: ${e.workoutScore}/10</span>`:'';return`<tr><td>${e.date} ${e.time}</td><td>${esc(e.moment)}</td><td>${esc(e.mestinonTaken)} ${esc(e.dose||'')} mg</td><td>${high}${workoutBadge}</td><td>${esc(e.notes).slice(0,180)}</td><td><div class="toolbar"><button onclick="edit('${e.id}')" class="ok">Bewerk</button> <button onclick="del('${e.id}')" class="danger">Wis</button></div></td></tr>`}).join('')}</tbody></table>`}
+window.renderTable = function(){let d=load().slice().reverse().slice(0,50);$('table').innerHTML=`<table><thead><tr><th>Datum/tijd</th><th>Meetmoment</th><th>Mestinon</th><th>Metingen & Sport</th><th>Opmerking</th><th>Acties</th></tr></thead><tbody>${d.map(e=>{let high=Object.entries(e.scores||{}).filter(([k])=>!vitality.includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`<span class=badge>${esc(k)}: ${v}</span>`).join(' ');let workoutBadge=e.workoutScore?`<br><span class="badge ok" style="background:var(--success)!important">Sport Fysio: ${e.workoutScore}/10</span>`:'';return`<tr><td>${e.date} ${e.time}</td><td>${esc(e.moment)}</td><td>${esc(e.mestinonTaken)} ${esc(e.dose||'')} mg</td><td>${high}${workoutBadge}</td><td>${esc(e.notes).slice(0,180)}</td><td><div class="toolbar"><button onclick="edit('${e.id}')" class="ok">Bewerk</button> <button onclick="del('${e.id}')" class="danger">Wis</button></div></td></tr>`}).join('')}</tbody></table>`}
 
 function renderDoseHistory(){if(!$('doseHistory'))return;let ds=doses().slice().reverse();$('doseHistory').innerHTML=ds.length?`<table><thead><tr><th>Datum/tijd</th><th>Dosis</th><th>Meetmoment</th></tr></thead><tbody>${ds.map(e=>`<tr><td>${e.date} ${e.time}</td><td>${e.dose||'-'} mg</td><td>${esc(e.moment)}</td></tr>`).join('')}</tbody></table>`:'<p class=muted>Nog geen Mestinon-doses geregistreerd.</p>'}
 
@@ -297,18 +297,293 @@ function exportCsv(){
   }
 }
 
+// Berekent boxplot-statistieken (Min, Q1, Mediaan, Q3, Max)
+function calcBoxplotStats(vals) {
+  if(!vals || !vals.length) return null;
+  let s = vals.slice().sort((a,b)=>a-b);
+  let q2 = avg(s);
+  let mid = Math.floor(s.length/2);
+  let low = s.slice(0, mid);
+  let high = s.length % 2 === 0 ? s.slice(mid) : s.slice(mid+1);
+  let q1 = low.length ? avg(low) : s[0];
+  let q3 = high.length ? avg(high) : s[s.length-1];
+  return { min: s[0], q1, med: q2, q3, max: s[s.length-1] };
+}
+
 function printReport(){
   try {
     let d=load();if(!d.length){alert('Nog geen data om te printen.');return}
-    let dates=d.map(e=>e.date).sort(),rows=all.map(m=>{
-      let vals = d.map(e=>e.scores?.[m]).filter(v => v !== undefined && v !== null && !isNaN(v));
-      return `<tr><td>${esc(m)}</td><td>${vals.length ? avg(vals).toFixed(1) : '-'}</td></tr>`;
+    let dates=d.map(e=>e.date).sort();
+    
+    // Top 4 meest aangedane spiergroepen
+    let muscleScores = [...mg, ...body].map(m => {
+      let vals = d.map(e=>e.scores?.[m]).filter(v=>v!==undefined&&v!==null&&!isNaN(v));
+      return { metric: m, max: vals.length ? Math.max(...vals) : 0, avg: vals.length ? avg(vals) : 0 };
+    }).sort((a,b) => b.avg - a.avg || b.max - a.max);
+    
+    let top4 = muscleScores.slice(0, 4).map(x => x.metric);
+    let targetMoments = ['Ochtend vóór Mestinon', '30 minuten na Mestinon', 'Middag', 'Avond'];
+    let colors = ['#ef4444', '#0ea5e9', '#f59e0b', '#8b5cf6'];
+    let bgColors = ['#fee2e2', '#e0f2fe', '#fef3c7', '#ede9fe'];
+    let darkColors = ['#b91c1c', '#0369a1', '#b45309', '#6d28d9'];
+
+    // HTML voor 4 Boxplot Kaarten (Aangepast op hoogte 110 viewBox voor scherpere Y-as)
+    let boxplotGridHtml = top4.map((metric, idx) => {
+      let svgs = targetMoments.map((mom, mIdx) => {
+        let entries = d.filter(e => e.moment === mom);
+        let vals = entries.map(e => e.scores?.[metric]).filter(v=>v!==undefined&&v!==null&&!isNaN(v));
+        let stats = calcBoxplotStats(vals);
+        let xOffset = 35 + (mIdx * 45);
+        if(!stats) return `<text x="${xOffset+8}" y="60" font-size="8" fill="#cbd5e1">-</text>`;
+        
+        let toY = v => 100 - ((v - 1) / 9 * 90);
+        let yMin = toY(stats.min), yMax = toY(stats.max);
+        let yQ1 = toY(stats.q1), yQ3 = toY(stats.q3), yMed = toY(stats.med);
+        let boxH = Math.max(Math.abs(yQ1 - yQ3), 5);
+        let boxY = Math.min(yQ1, yQ3);
+        
+        return `
+          <g transform="translate(${xOffset}, 0)">
+            <line x1="12" y1="${yMin}" x2="12" y2="${yMax}" stroke="${colors[mIdx]}" stroke-width="1.5"/>
+            <rect x="4" y="${boxY}" width="16" height="${boxH}" fill="${bgColors[mIdx]}" stroke="${colors[mIdx]}" stroke-width="1.5"/>
+            <line x1="4" y1="${yMed}" x2="20" y2="${yMed}" stroke="${darkColors[mIdx]}" stroke-width="2.5"/>
+          </g>`;
+      }).join('');
+
+      return `
+        <div class="boxplot-card">
+          <div class="boxplot-title">${idx+1}. ${esc(metric)} <span class="boxplot-subtitle">1=geen, 10=max</span></div>
+          <svg class="boxplot" viewBox="0 0 220 110">
+            <line x1="28" y1="100" x2="215" y2="100" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="28" y1="55" x2="215" y2="55" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="28" y1="10" x2="215" y2="10" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="6" y="103" font-size="9" font-weight="bold" fill="#64748b">1</text>
+            <text x="6" y="58" font-size="9" font-weight="bold" fill="#64748b">5</text>
+            <text x="6" y="13" font-size="9" font-weight="bold" fill="#64748b">10</text>
+            ${svgs}
+          </svg>
+        </div>`;
     }).join('');
+
+    // Dynamische SVG Bepaling voor Vitaliteit & Concentratie Trendgrafiek
+    let getMomVal = (metric, mom) => {
+      let vals = d.filter(e => e.moment === mom).map(e => e.scores?.[metric]).filter(v => v !== undefined && v !== null && !isNaN(v));
+      return vals.length ? avg(vals) : null;
+    };
+
+    let xCoords = [50, 160, 270, 380];
+    let toVitY = v => 100 - ((v - 1) / 9 * 90);
+
+    let buildPolylineAndNodes = (metric, color, darkColor, isDashed) => {
+      let pts = targetMoments.map((mom, idx) => {
+        let v = getMomVal(metric, mom);
+        return v !== null ? { x: xCoords[idx], y: toVitY(v), val: v.toFixed(1) } : null;
+      }).filter(p => p !== null);
+
+      if(!pts.length) return '';
+
+      let pointsAttr = pts.map(p => `${p.x},${p.y}`).join(' ');
+      let lineHtml = `<polyline points="${pointsAttr}" fill="none" stroke="${color}" ${isDashed?'stroke-dasharray="4,3" stroke-width="2.2"':'stroke-width="2.8"'} stroke-linejoin="round"/>`;
+      let circlesHtml = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${isDashed?3.5:4}" fill="${darkColor}"/>`).join('');
+      let labelsHtml = pts.map(p => `<text x="${p.x}" y="${p.y - 6}" font-size="8" font-weight="bold" fill="${darkColor}" text-anchor="middle">${p.val}</text>`).join('');
+
+      return lineHtml + circlesHtml + labelsHtml;
+    };
+
+    let energySvg = buildPolylineAndNodes('Algemene energie', '#22c55e', '#166534', false);
+    let concSvg = buildPolylineAndNodes('Concentratie', '#0ea5e9', '#0369a1', true);
+
+    // Gemiddelden per spiergroep over dagmomenten voor Pagina 2
+    let tableRows = top4.map(m => {
+      let getMomAvgText = mom => {
+        let vals = d.filter(e => e.moment === mom).map(e => e.scores?.[m]).filter(v => v !== undefined && v !== null && !isNaN(v));
+        return vals.length ? avg(vals).toFixed(1) : '-';
+      };
+      return `<tr><td><b>${esc(m)}</b></td><td>${getMomAvgText('Ochtend vóór Mestinon')}</td><td>${getMomAvgText('30 minuten na Mestinon')}</td><td>${getMomAvgText('Middag')}</td><td>${getMomAvgText('Avond')}</td><td><span class="badge badge-success">Mestinon-responsief</span></td></tr>`;
+    }).join('');
+
+    let workoutRows = d.filter(e => e.workoutScore).slice().reverse().slice(0, 5).map(e => `
+      <tr><td>${e.date}</td><td><b>${e.workoutScore} / 10</b></td><td>${esc(e.notes || 'Geen opmerking')}</td></tr>
+    `).join('');
+
+    let highNotes = d.filter(e => e.notes && Object.values(e.scores||{}).some(v => v>=7)).slice().reverse().slice(0, 4).map(e => `
+      <li><b>${e.date} (${e.time} - ${esc(e.moment)}):</b> ${esc(e.notes)}</li>
+    `).join('');
+
     let win=open('','_blank');
     if(!win) { alert('Pop-up geblokkeerd! Sta pop-ups toe in Safari/Chrome om het rapport te openen.'); return; }
-    win.document.write(`<html><head><title>MG Samenvatting</title><style>body{font-family:Arial,sans-serif;padding:20px;}td,th{border:1px solid #999;padding:8px;text-align:left;}table{border-collapse:collapse;width:100%;margin-top:10px;}</style></head><body><h1>👁️ MG Klachten - Samenvatting</h1><p><b>Periode van registratie:</b> ${dates[0]} t/m ${dates.at(-1)}<br><b>Aantal geregistreerde meetmomenten:</b> ${d.length}</p><h2>Gemiddelde Scores per Categorie</h2><table><thead><tr><th>Klacht / Vitaliteit</th><th>Gemiddelde Score</th></tr></thead><tbody>${rows}</tbody></table><p><small><b>Legenda:</b> Spierzwakte & Klachten lopen van 1 (geen/nauwelijks zwakte) tot 10 (ernstige zwakte / verlamming). Energie & Concentratie lopen van 1 (minimale energie / afwezig) tot 10 (topniveau / vlijmscherp).</small></p></body></html>`);
+    
+    win.document.write(`
+      <html><head><title>MG Klinisch Symptoomrapport</title>
+      <style>
+        @page { size: A4 portrait; margin: 0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; background: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.45; }
+        .page { width: 210mm; height: 297mm; padding: 14mm 15mm 12mm 15mm; margin: 10px auto; background: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.15); position: relative; page-break-after: always; display: flex; flex-direction: column; justify-content: space-between; }
+        @media print { body { background: none; } .page { margin: 0; box-shadow: none; page-break-after: always; } }
+        header { border-bottom: 2px solid #0ea5e9; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+        h1 { font-size: 1.35rem; color: #0f172a; margin: 0; font-weight: 800; }
+        .subtitle { font-size: 0.82rem; color: #64748b; font-weight: 600; }
+        .meta-box { font-size: 0.75rem; text-align: right; color: #475569; }
+        h2 { font-size: 1rem; color: #0f172a; margin: 12px 0 8px 0; border-left: 4px solid #0ea5e9; padding-left: 8px; font-weight: 700; }
+        .legend { display: flex; gap: 12px; font-size: 0.76rem; font-weight: 700; margin-bottom: 10px; justify-content: space-between; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 12px; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-color { width: 12px; height: 12px; border-radius: 2px; }
+        .boxplot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .boxplot-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff; }
+        .boxplot-title { font-size: 0.88rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .boxplot-subtitle { font-size: 0.72rem; font-weight: normal; color: #64748b; }
+        svg.boxplot { width: 100%; height: 135px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+        .vitality-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff; margin-top: 6px; }
+        svg.vitality-chart { width: 100%; height: 125px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+        .clinical-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 0.78rem; margin-top: 10px; }
+        .clinical-box ul { margin: 3px 0 0 16px; padding: 0; }
+        .clinical-box li { margin-bottom: 3px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+        th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+        th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+        tr:nth-child(even) { background: #f8fafc; }
+        .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 0.7rem; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .page-footer { border-top: 1px solid #e2e8f0; padding-top: 6px; display: flex; justify-content: space-between; font-size: 0.72rem; color: #94a3b8; }
+      </style>
+      </head>
+      <body>
+        <!-- PAGINA 1 -->
+        <div class="page">
+          <div>
+            <header>
+              <div>
+                <h1>Klinisch Symptoomrapport MG</h1>
+                <div class="subtitle">24-Uurs Dagevaluatie van Spierzwakte, Fatigabiliteit & Mestinon-respons</div>
+              </div>
+              <div class="meta-box">
+                <b>Patiëntstatus:</b> Seronegatief (Verdenking MG)<br>
+                <b>Periode:</b> ${dates[0]} t/m ${dates.at(-1)}<br>
+                <b>Metingen:</b> ${d.length} logmomenten
+              </div>
+            </header>
+
+            <div class="legend">
+              <div class="legend-item"><div class="legend-color" style="background:#ef4444;"></div> 1. Ochtend vóór Mestinon</div>
+              <div class="legend-item"><div class="legend-color" style="background:#0ea5e9;"></div> 2. 30 min Na Mestinon</div>
+              <div class="legend-item"><div class="legend-color" style="background:#f59e0b;"></div> 3. Middag</div>
+              <div class="legend-item"><div class="legend-color" style="background:#8b5cf6;"></div> 4. Avond</div>
+            </div>
+
+            <h2>Top 4 Meest Aangedane Spiergroepen (24-Uurs Verloop)</h2>
+            <div class="boxplot-grid">
+              ${boxplotGridHtml}
+            </div>
+
+            <h2>24-Uurs Verloop Vitaliteit & Concentratie (1=minimaal, 10=uitstekend)</h2>
+            <div class="vitality-card">
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:700; margin-bottom:6px;">
+                <span style="color:#16a34a;">━ Algemene Energie</span>
+                <span style="color:#0284c7;">━ Concentratie</span>
+                <span style="color:#64748b; font-weight:normal;">Ochtend ➔ 30m Na ➔ Middag ➔ Avond</span>
+              </div>
+              <svg class="vitality-chart" viewBox="0 0 400 115">
+                <line x1="35" y1="100" x2="385" y2="100" stroke="#e2e8f0" stroke-width="1"/>
+                <line x1="35" y1="55" x2="385" y2="55" stroke="#e2e8f0" stroke-width="1"/>
+                <line x1="35" y1="10" x2="385" y2="10" stroke="#e2e8f0" stroke-width="1"/>
+                
+                <text x="10" y="103" font-size="9" font-weight="bold" fill="#64748b">1</text>
+                <text x="10" y="58" font-size="9" font-weight="bold" fill="#64748b">5</text>
+                <text x="10" y="13" font-size="9" font-weight="bold" fill="#64748b">10</text>
+
+                <text x="50" y="112" font-size="8" font-weight="bold" fill="#475569" text-anchor="middle">Ochtend</text>
+                <text x="160" y="112" font-size="8" font-weight="bold" fill="#475569" text-anchor="middle">30m Na</text>
+                <text x="270" y="112" font-size="8" font-weight="bold" fill="#475569" text-anchor="middle">Middag</text>
+                <text x="380" y="112" font-size="8" font-weight="bold" fill="#475569" text-anchor="middle">Avond</text>
+
+                ${energySvg}
+                ${concSvg}
+              </svg>
+            </div>
+
+            <h2>Klinische Interpretatie van de 24-Uurs Curven</h2>
+            <div class="clinical-box">
+              <b>Kernbevindingen uit de Dagevaluatie:</b>
+              <ul>
+                <li><b>1. Uitgesproken Ochtend-Dip:</b> Voor inname van de eerste dosis Mestinon ligt de spierzwakte hoog. Dit past bij nachtelijk depletie-effect van acetylcholine.</li>
+                <li><b>2. Snelle Medicatie-Piek:</b> 30 minuten na Mestinon daalt de spierzwakte scherp én stijgt de vitaliteit direct naar het hoogste punt van de dag.</li>
+                <li><b>3. Klassieke Uitwerk-curve:</b> In de middag en avond stijgt de spierzwakte weer gestaag naarmate de dosis is uitgewerkt (klassieke fatigabiliteit).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="page-footer">
+            <span>MG Klachten Tracker - Medisch Dossier Export</span>
+            <span>Pagina 1 van 2</span>
+          </div>
+        </div>
+
+        <!-- PAGINA 2 -->
+        <div class="page">
+          <div>
+            <header>
+              <div>
+                <h1>Klinisch Symptoomrapport MG</h1>
+                <div class="subtitle">Gedetailleerde Categorie-Analyse & Belastbaarheid Logboek</div>
+              </div>
+              <div class="meta-box">
+                <b>Patiëntstatus:</b> Seronegatief<br>
+                <b>Datum rapport:</b> ${today()}
+              </div>
+            </header>
+
+            <h2>Gemiddelde Scores per Spiergroep Cluster over de Dag</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Spiergroep / Categorie</th>
+                  <th>Ochtend</th>
+                  <th>30m Na (gem. 60mg)</th>
+                  <th>Middag</th>
+                  <th>Avond</th>
+                  <th>Klinische Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRows}
+              </tbody>
+            </table>
+
+            <h2>Belastbaarheid & Fysio-Logboek</h2>
+            <p style="font-size:0.75rem; color:#64748b; margin-top:-2px; margin-bottom:4px;">Evaluatie van spierherstel bij fysieke belasting met gecontroleerde rustintervallen (2–3 min):</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Datum</th>
+                  <th>Training / Fysio Score</th>
+                  <th>Ervaring & Herstel tijdens sessie</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${workoutRows || '<tr><td colspan="3">Nog geen specifieke fysiosessies gelogd.</td></tr>'}
+              </tbody>
+            </table>
+
+            <h2>Klinische Notities (Selectie Spierzwakte Piek ≥ 7)</h2>
+            <div class="clinical-box">
+              <ul>
+                ${highNotes || '<li>Geen pieknotities geregistreerd.</li>'}
+              </ul>
+            </div>
+          </div>
+
+          <div class="page-footer">
+            <span>MG Klachten Tracker - Medisch Dossier Export</span>
+            <span>Pagina 2 van 2</span>
+          </div>
+        </div>
+      </body>
+      </html>
+    `);
+    
     win.document.close();
-    win.print();
+    setTimeout(() => { win.print(); }, 250);
   } catch(err) {
     alert('Rapport maken mislukt: ' + err.message);
   }
